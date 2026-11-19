@@ -1,0 +1,28 @@
+@use '../../shared/form-styles' as forms;
+
+@include forms.form-styles;
+
+:host {
+	display: block;
+	height: 100%;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.auth-link {
+	margin: 24px 0 0;
+	font-size: 13px;
+	text-align: center;
+}
+
+.auth-link a {
+	color: var(--primary-color);
+	text-decoration: none;
+	font-weight: bolder;
+}
+
+@media (max-height: 700px) {
+	.auth-link {
+		margin-top: 12px;
+	}
+}

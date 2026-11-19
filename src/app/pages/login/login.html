@@ -1,0 +1,57 @@
+<app-auth-modal title="Prijavite se">
+  <form [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="email">Email adresa</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          [class.bad-input]="loginForm.controls.email.errors !== null"
+          placeholder="ime@primer.rs"
+          autocomplete="email"
+        />
+        @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
+          <span class="field-error">Email adresa je obavezna.</span>
+        } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
+          <span class="field-error">Unesite ispravnu email adresu.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Lozinka</label>
+        <div class="password-input">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="password"
+            [class.bad-input]="loginForm.controls.password.errors !== null"
+            placeholder="Unesite lozinku"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="visibility-button"
+            (click)="togglePasswordVisibility()"
+          >
+            {{ showPassword ? 'Sakrij' : 'Prikaži' }}
+          </button>
+        </div>
+        @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+          <span class="field-error">Lozinka je obavezna.</span>
+        } @else if (loginForm.controls.password.touched && loginForm.controls.password.hasError('minlength')) {
+          <span class="field-error">Lozinka mora imati najmanje 6 karaktera.</span>
+        }
+      </div>
+
+    <button
+      class="submit-button"
+      [class.shake]="shakeSubmit"
+      (animationend)="clearSubmitShake()"
+      type="submit"
+    >
+      Prijavi se
+    </button>
+  </form>
+
+  <p class="auth-link">Nemate nalog? <a routerLink="/register">Registrujte se</a></p>
+</app-auth-modal>

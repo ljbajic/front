@@ -1,0 +1,200 @@
+@use '../../shared/form-styles' as forms;
+
+@include forms.form-styles;
+
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+:root {
+  max-height: 100dvh;
+}
+
+
+.auth-link {
+  margin: 24px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.auth-link a {
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: bolder;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(12px, 3vh, 28px) 20px;
+}
+
+.login-card {
+  width: min(100%, 440px);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: clamp(24px, 5vh, 42px);
+  border: 1px solid rgba(40, 69, 47, 0.09);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 24px 60px rgba(48, 73, 55, 0.12);
+}
+
+.heading {
+  margin: 20px 0 35px;
+}
+
+.heading h1 {
+  margin: 0 0 8px;
+}
+
+form, .field {
+  display: flex;
+  flex-direction: column;
+}
+
+form {
+  gap: clamp(12px, 2.5vh, 20px);
+}
+
+.field {
+  gap: 8px;
+}
+
+.field label {
+  color: #34443a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.field input {
+  width: 100%;
+  height: 52px;
+  border: 1px solid #d9dfda;
+  border-radius: 12px;
+  outline: none;
+  padding: 0 15px;
+  color: #26372d;
+  background: #fff;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.field input::placeholder {
+  color: #a4aca6;
+}
+
+.field input:focus {
+  border-color: #7c9884;
+}
+
+.field input.bad-input {
+  border-color: #bd6860;
+}
+
+.password-input {
+  position: relative;
+}
+
+.password-input input {
+  padding-right: 74px;
+}
+
+.visibility-button {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  border: 0;
+  padding: 6px;
+  transform: translateY(-50%);
+  color: #69786f;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.field-error {
+  color: #a84d46;
+  font-size: 12px;
+}
+
+.submit-button {
+  height: 54px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--primary-color);
+  box-shadow: 0 10px 24px rgba(83, 109, 91, 0.22);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.signup-link {
+  margin: 24px 0 0;
+  font-size: 13px;
+  text-align: center;
+}
+
+.signup-link a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: bolder;
+}
+
+@media (max-height: 700px) {
+  .login-page {
+    padding: 10px 16px;
+  }
+
+  .login-card {
+    padding: 20px 24px;
+  }
+
+  .heading {
+    margin: 14px 0 16px;
+  }
+
+  .heading h1 {
+    font-size: 32px;
+  }
+
+  form {
+    gap: 10px;
+  }
+
+  .field input {
+    height: 46px;
+  }
+
+  .submit-button {
+    height: 48px;
+  }
+
+  .signup-link {
+    margin-top: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 12px;
+  }
+
+  .login-card {
+    height: 100%;
+    max-height: 100%;
+    padding: 24px 22px;
+    border-radius: 18px;
+  }
+}
