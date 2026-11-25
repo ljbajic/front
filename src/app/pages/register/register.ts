@@ -33,7 +33,7 @@ export class Register {
 		{
 			username: new FormControl('', {
 				nonNullable: true,
-				validators: [Validators.required, Validators.pattern("[a-zA-Z_0-9]{3,30}")],
+				validators: [Validators.required, Validators.minLength(3), Validators.maxLength(30), Validators.pattern("[a-zA-Z_0-9]*")],
 			}),
 			email: new FormControl('', {
 				nonNullable: true,

@@ -10,11 +10,13 @@
           placeholder="ime@primer.rs"
           autocomplete="email"
         />
+        <span class="field-error">
         @if (loginForm.controls['email'].touched && loginForm.controls['email'].hasError('required')) {
-          <span class="field-error">Email adresa je obavezna.</span>
+          Email adresa je obavezna.
         } @else if (loginForm.controls['email'].touched && loginForm.controls['email'].hasError('email')) {
-          <span class="field-error">Unesite ispravnu email adresu.</span>
+          Unesite ispravnu email adresu.
         }
+        </span>
       </div>
 
       <div class="field">

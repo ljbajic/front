@@ -59,6 +59,7 @@ export class Login {
 					if (err.status === 401) {
 						this.loginForm.get('password')?.setErrors({ "bad": true })
 					}
+					this.loginForm.markAllAsTouched();
 				}
 			})
 

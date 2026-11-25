@@ -13,8 +13,12 @@
       <span class="field-error">
       @if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('required')) {
         Korisničko ime je obavezno.
+      } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('minlength')) {
+        Korisničko ime mora biti duže od tri karaktera.
+      } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('maxlength')) {
+        Korisničko ime ne sme biti duže od trideset karaktera.
       } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('pattern')) {
-        Korisničko ime mora da bude dužine između 3 i 30 karaktera i da sadrži isključivo alfanumeričke znakove.
+        Korisničko ime se mora sastojati od isključivo alfanumeričkih znakova.
       } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('inUse')) {
         Korisničko ime je već u upotrebi.
       }
