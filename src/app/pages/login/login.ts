@@ -2,47 +2,66 @@ import { Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthModal } from '../../shared/auth-modal/auth-modal';
+import { AuthService, FormError } from '../../services/authService';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, AuthModal],
-  selector: 'app-login',
-  styleUrl: './login.scss',
-  templateUrl: './login.html',
+	imports: [ReactiveFormsModule, RouterLink, AuthModal],
+	selector: 'app-login',
+	styleUrl: './login.scss',
+	templateUrl: './login.html',
 })
 export class Login {
-  private router = inject(Router);
-  protected readonly loginForm = new FormGroup({
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(6)],
-    }),
-  });
+	private auth: AuthService = inject(AuthService);
+	private router: Router = inject(Router);
+	protected readonly loginForm: FormGroup = new FormGroup({
+		email: new FormControl('', {
+			nonNullable: true,
+			validators: [Validators.required, Validators.email],
+		}),
+		password: new FormControl('', {
+			nonNullable: true,
+			validators: [Validators.required, Validators.minLength(6)],
+		}),
+	});
 
-  protected submitted = false;
-  protected showPassword = false;
-  protected loginMessage = '';
-  protected shakeSubmit = false;
+	protected showPassword: Boolean = false;
+	protected shakeSubmit: Boolean = false;
 
-  protected togglePasswordVisibility(): void {
-    this.showPassword = !this.showPassword;
-  }
+	protected togglePasswordVisibility(): void {
+		this.showPassword = !this.showPassword;
+	}
 
-  protected clearSubmitShake(): void {
-    this.shakeSubmit = false;
-  }
+	protected clearSubmitShake(): void {
+		this.shakeSubmit = false;
+	}
 
-  protected submit(): void {
-    this.submitted = true;
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      this.shakeSubmit = true;
-      return;
-    }
-    // Logovanje
-    this.router.navigate(['/']);
-  }
+	protected submit(): void {
+		if (this.loginForm.invalid) {
+			this.loginForm.markAllAsTouched();
+			this.shakeSubmit = true;
+			return;
+		}
+
+		this.auth.login(this.loginForm.getRawValue())
+			.subscribe({
+				next: () => this.router.navigate(['/']),
+				error: err => {
+					this.shakeSubmit = true;
+					const body = err.error as FormError | null;
+					if (body != null) {
+						if (body.errors['email']) {
+							this.loginForm.get('email')?.setErrors({ [body.errors['email']]: true })
+						}
+						if (body.errors['password']) {
+							this.loginForm.get('password')?.setErrors({ [body.errors['password']]: true })
+						}
+					}
+					if (err.status === 401) {
+						this.loginForm.get('password')?.setErrors({ "bad": true })
+					}
+					this.loginForm.markAllAsTouched();
+				}
+			})
+
+	}
 }

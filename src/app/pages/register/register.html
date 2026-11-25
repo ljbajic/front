@@ -6,15 +6,23 @@
         id="username"
         type="text"
         formControlName="username"
-        [class.bad-input]="registerForm.controls.username.errors !== null"
+        [class.bad-input]="registerForm.controls['username'].errors !== null"
         placeholder="Unesite korisničko ime"
         autocomplete="username"
       />
-      @if (registerForm.controls.username.touched && registerForm.controls.username.hasError('required')) {
-        <span class="field-error">Korisničko ime je obavezno.</span>
-      } @else if (registerForm.controls.username.touched && registerForm.controls.username.hasError('inUse')) {
-        <span class="field-error">Korisničko ime je već u upotrebi.</span>
+      <span class="field-error">
+      @if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('required')) {
+        Korisničko ime je obavezno.
+      } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('minlength')) {
+        Korisničko ime mora biti duže od tri karaktera.
+      } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('maxlength')) {
+        Korisničko ime ne sme biti duže od trideset karaktera.
+      } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('pattern')) {
+        Korisničko ime se mora sastojati od isključivo alfanumeričkih znakova.
+      } @else if (registerForm.controls['username'].touched && registerForm.controls['username'].hasError('inUse')) {
+        Korisničko ime je već u upotrebi.
       }
+      </span>
     </div>
 
     <div class="field">
@@ -23,17 +31,19 @@
         id="email"
         type="email"
         formControlName="email"
-        [class.bad-input]="registerForm.controls.email.errors !== null"
+        [class.bad-input]="registerForm.controls['email'].errors !== null"
         placeholder="ime@primer.rs"
         autocomplete="email"
       />
-      @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
-        <span class="field-error">Imejl adresa je obavezna.</span>
-      } @else if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
-        <span class="field-error">Unesite ispravnu email adresu.</span>
-      } @else if (registerForm.controls.email.touched && registerForm.controls.email.hasError('inUse')) {
-        <span class="field-error">Imejl adresa je već u upotrebi.</span>
+      <span class="field-error">
+      @if (registerForm.controls['email'].touched && registerForm.controls['email'].hasError('required')) {
+        Imejl adresa je obavezna.
+      } @else if (registerForm.controls['email'].touched && registerForm.controls['email'].hasError('email')) {
+        Unesite ispravnu email adresu.
+      } @else if (registerForm.controls['email'].touched && registerForm.controls['email'].hasError('inUse')) {
+        Imejl adresa je već u upotrebi.
       }
+      </span>
     </div>
 
     <div class="field">
@@ -43,7 +53,7 @@
           id="password"
           [type]="showPassword ? 'text' : 'password'"
           formControlName="password"
-          [class.bad-input]="registerForm.controls.password.errors !== null"
+          [class.bad-input]="registerForm.controls['password'].errors !== null"
           placeholder="Unesite lozinku"
           autocomplete="new-password"
         />
@@ -51,11 +61,13 @@
           {{ showPassword ? 'Sakrij' : 'Prikaži' }}
         </button>
       </div>
-      @if (registerForm.controls.password.touched && registerForm.controls.password.hasError('required')) {
-        <span class="field-error">Lozinka je obavezna.</span>
-      } @else if (registerForm.controls.password.touched && registerForm.controls.password.hasError('minlength')) {
-        <span class="field-error">Lozinka mora imati najmanje 6 karaktera.</span>
+      <span class="field-error">
+      @if (registerForm.controls['password'].touched && registerForm.controls['password'].hasError('required')) {
+        Lozinka je obavezna.
+      } @else if (registerForm.controls['password'].touched && registerForm.controls['password'].hasError('minlength')) {
+        Lozinka mora imati najmanje 6 karaktera.
       }
+      </span>
     </div>
 
     <div class="field">
@@ -65,7 +77,7 @@
           id="confirm-password"
           [type]="showPassword ? 'text' : 'password'"
           formControlName="confirmPassword"
-          [class.bad-input]="registerForm.controls.confirmPassword.errors !== null || registerForm.hasError('passwordMismatch')"
+          [class.bad-input]="registerForm.controls['confirmPassword'].errors !== null || registerForm.hasError('passwordMismatch')"
           placeholder="Ponovite lozinku"
           autocomplete="new-password"
         />
@@ -73,11 +85,13 @@
           {{ showPassword ? 'Sakrij' : 'Prikaži' }}
         </button>
       </div>
-      @if (registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.hasError('required')) {
-        <span class="field-error">Potvrda lozinke je obavezna.</span>
-      } @else if (registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')) {
-        <span class="field-error">Lozinke se ne podudaraju.</span>
+      <span class="field-error">
+      @if (registerForm.controls['confirmPassword'].touched && registerForm.controls['confirmPassword'].hasError('required')) {
+        Potvrda lozinke je obavezna.
+      } @else if (registerForm.controls['confirmPassword'].touched && registerForm.hasError('passwordMismatch')) {
+        Lozinke se ne podudaraju.
       }
+      </span>
     </div>
 
     <button
