@@ -6,13 +6,13 @@
           id="email"
           type="email"
           formControlName="email"
-          [class.bad-input]="loginForm.controls.email.errors !== null"
+          [class.bad-input]="loginForm.controls['email'].errors !== null"
           placeholder="ime@primer.rs"
           autocomplete="email"
         />
-        @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
+        @if (loginForm.controls['email'].touched && loginForm.controls['email'].hasError('required')) {
           <span class="field-error">Email adresa je obavezna.</span>
-        } @else if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
+        } @else if (loginForm.controls['email'].touched && loginForm.controls['email'].hasError('email')) {
           <span class="field-error">Unesite ispravnu email adresu.</span>
         }
       </div>
@@ -24,7 +24,7 @@
             id="password"
             [type]="showPassword ? 'text' : 'password'"
             formControlName="password"
-            [class.bad-input]="loginForm.controls.password.errors !== null"
+            [class.bad-input]="loginForm.controls['password'].errors !== null"
             placeholder="Unesite lozinku"
             autocomplete="current-password"
           />
@@ -36,11 +36,15 @@
             {{ showPassword ? 'Sakrij' : 'Prikaži' }}
           </button>
         </div>
-        @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
-          <span class="field-error">Lozinka je obavezna.</span>
-        } @else if (loginForm.controls.password.touched && loginForm.controls.password.hasError('minlength')) {
-          <span class="field-error">Lozinka mora imati najmanje 6 karaktera.</span>
+        <span class="field-error">
+        @if (loginForm.controls['password'].touched && loginForm.controls['password'].hasError('required')) {
+          Lozinka je obavezna.
+        } @else if (loginForm.controls['password'].touched && loginForm.controls['password'].hasError('minlength')) {
+          Lozinka mora imati najmanje 6 karaktera.
+        } @else if (loginForm.controls['password'].touched && loginForm.controls['password'].hasError('wrong')) {
+          Imejl ili lozinka su neispravni.
         }
+        </span>
       </div>
 
     <button
