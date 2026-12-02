@@ -1,0 +1,68 @@
+<!--@if (username()) {-->
+  <main class="home">
+    <h1>Dobro došli, {{ username() }}</h1>
+
+    @if (loading) {
+      <p class="status">Učitavanje recepata...</p>
+    } @else if (errorMessage) {
+      <p class="status error">{{ errorMessage }}</p>
+    } @else {
+      <section>
+        <h2>Najpopularniji recepti</h2>
+        @if (popularRecipes.length) {
+          <div class="recipe-grid"> 
+            @for (recipe of popularRecipes; track recipe.id) {
+              <article class="recipe-card" [routerLink]="['/recipes', recipe.id]"> <!--vopra's pisat' [routerLink]="['/recipes', recipe.id]"-->
+                @if (recipe.imageUrl) {
+                  <img [src]="recipe.imageUrl" [alt]="recipe.name" />
+                }
+                <h3>{{ recipe.name }}</h3>
+                @if (recipe.averageRating != null) {
+                  <p>Ocjena: {{ recipe.averageRating }}</p>
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+
+      <section>
+        <h2>Najnoviji recepti</h2>
+        @if (newestRecipes.length) {
+          <div class="recipe-grid"> <!-- i odje -->
+            @for (recipe of newestRecipes; track recipe.id) {
+              <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
+                @if (recipe.imageUrl) {
+                  <img [src]="recipe.imageUrl" [alt]="recipe.name" />
+                }
+                <h3>{{ recipe.name }}</h3>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+
+      <section>
+        <h2>Recepti koje možete pripremiti</h2>
+        @if (makeableRecipes.length) {
+          <div class="recipe-grid"> <!-- a i odje -->
+            @for (recipe of makeableRecipes; track recipe.id) {
+              <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
+                @if (recipe.imageUrl) {
+                  <img [src]="recipe.imageUrl" [alt]="recipe.name" />
+                }
+                <h3>{{ recipe.name }}</h3>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+    }
+  </main>
+<!--}-->
