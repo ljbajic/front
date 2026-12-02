@@ -12,15 +12,7 @@
         @if (popularRecipes.length) {
           <div class="recipe-grid"> 
             @for (recipe of popularRecipes; track recipe.id) {
-              <article class="recipe-card" [routerLink]="['/recipes', recipe.id]"> <!--vopra's pisat' [routerLink]="['/recipes', recipe.id]"-->
-                @if (recipe.imageUrl) {
-                  <img [src]="recipe.imageUrl" [alt]="recipe.name" />
-                }
-                <h3>{{ recipe.name }}</h3>
-                @if (recipe.averageRating != null) {
-                  <p>Ocjena: {{ recipe.averageRating }}</p>
-                }
-              </article>
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
             }
           </div>
         } @else {
@@ -31,14 +23,9 @@
       <section>
         <h2>Najnoviji recepti</h2>
         @if (newestRecipes.length) {
-          <div class="recipe-grid"> <!-- i odje -->
+          <div class="recipe-grid"> 
             @for (recipe of newestRecipes; track recipe.id) {
-              <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
-                @if (recipe.imageUrl) {
-                  <img [src]="recipe.imageUrl" [alt]="recipe.name" />
-                }
-                <h3>{{ recipe.name }}</h3>
-              </article>
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
             }
           </div>
         } @else {
@@ -49,14 +36,9 @@
       <section>
         <h2>Recepti koje možete pripremiti</h2>
         @if (makeableRecipes.length) {
-          <div class="recipe-grid"> <!-- a i odje -->
+          <div class="recipe-grid"> 
             @for (recipe of makeableRecipes; track recipe.id) {
-              <article class="recipe-card" [routerLink]="['/recipes', recipe.id]">
-                @if (recipe.imageUrl) {
-                  <img [src]="recipe.imageUrl" [alt]="recipe.name" />
-                }
-                <h3>{{ recipe.name }}</h3>
-              </article>
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
             }
           </div>
         } @else {
