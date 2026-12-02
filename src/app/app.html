@@ -2,11 +2,29 @@
   <header>
     <a href="/"><h1>Recepti</h1></a>
     @if (auth.username(); as username) {
+      <nav class="main-nav" aria-label="Navigation">
+        <a routerLink="/pantry">Pantry</a>
+        <a routerLink="/profile">My Profile</a>
+        <a routerLink="/shopping-list">Shopping Lists</a>
+      </nav>
       <p>You're logged in as {{ username }}</p>
       <button type="button" (click)="logOut()">Log out</button>
     } @else {
-      <p>You're currently logged out.</p>
-      <button type="button" (click)="logIn()">Log in</button>
+      <!--
+
+      ZA POTREBE TESTIRANJA
+
+      <nav class="main-nav" aria-label="Navigation">
+        <a routerLink="/pantry">Pantry</a>
+        <a routerLink="/profile">My Profile</a>
+        <a routerLink="/shopping-list">Shopping Lists</a>
+      </nav>    
+      -->
+
+      <div class="auth-actions">
+        <p>You're currently logged out.</p>
+        <button type="button" (click)="logIn()">Log in</button>
+      </div>
     }
   </header>  
   <router-outlet />

@@ -6,7 +6,27 @@ main {
 }
 
 main header {
-  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0 1rem;
+}
+
+.main-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.main-nav a {
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+}
+
+.main-nav a:hover,
+.main-nav a:focus-visible {
+  background: rgb(255 255 255 / 18%);
 }
 
 router-outlet {
@@ -17,4 +37,15 @@ app-login,
 app-register {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.auth-actions p {
+  margin: 0;
 }
