@@ -1,0 +1,50 @@
+<!--@if (username()) {-->
+  <main class="home">
+    <h1>Dobro došli, {{ username() }}</h1>
+
+    @if (loading) {
+      <p class="status">Učitavanje recepata...</p>
+    } @else if (errorMessage) {
+      <p class="status error">{{ errorMessage }}</p>
+    } @else {
+      <section>
+        <h2>Najpopularniji recepti</h2>
+        @if (popularRecipes.length) {
+          <div class="recipe-grid"> 
+            @for (recipe of popularRecipes; track recipe.id) {
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+
+      <section>
+        <h2>Najnoviji recepti</h2>
+        @if (newestRecipes.length) {
+          <div class="recipe-grid"> 
+            @for (recipe of newestRecipes; track recipe.id) {
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+
+      <section>
+        <h2>Recepti koje možete pripremiti</h2>
+        @if (makeableRecipes.length) {
+          <div class="recipe-grid"> 
+            @for (recipe of makeableRecipes; track recipe.id) {
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+    }
+  </main>
+<!--}-->

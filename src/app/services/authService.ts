@@ -37,6 +37,9 @@ export class AuthService {
     }
 
     getToken(): String | null {
+        if (typeof localStorage === 'undefined') {
+            return null;
+        }
         return localStorage.getItem('token');
     }
 
