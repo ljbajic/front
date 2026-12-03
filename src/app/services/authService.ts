@@ -1,51 +1,79 @@
-import { HttpClient } from "@angular/common/http";
-import { inject, Service, signal } from "@angular/core";
-import { Observable, tap } from "rxjs";
+import { HttpClient } from '@angular/common/http';
+import { computed, inject, Service, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { API_URL } from './api';
+import type { UserRole } from './auth.models';
+import { AuthStorage } from './auth-storage';
 
-export interface RegisterRequest { email: string, password: string, username: string}
-export interface LoginRequest { email: string, password: string }
-export interface LoginResponse { id: number, email: string, username: string, JWT: string }
-export interface FormError { message: string, errors: Record<string, string> }
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  username: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  id: number;
+  email: string;
+  username: string;
+  userType: UserRole;
+  region?: string;
+  biography?: string;
+  JWT?: string;
+  jwt?: string;
+}
+
+export interface FormError {
+  message: string;
+  errors: Record<string, string>;
+}
 
 @Service()
 export class AuthService {
-    private http: HttpClient = inject(HttpClient);
-    private readonly apiUrl: String = 'http://localhost:8080/api/auth'
-    readonly username = signal<string | null>(typeof localStorage === 'undefined' ? null : localStorage.getItem('user'));
+  private http: HttpClient = inject(HttpClient);
+  private storage: AuthStorage = inject(AuthStorage);
+  private readonly apiUrl = `${API_URL}/auth`;
 
-    register(credentials: RegisterRequest): Observable<LoginResponse> {
-        return this.http
-            .post<LoginResponse>(`${this.apiUrl}/register`, credentials)
-            .pipe(tap(res => 
-            {
-                localStorage.setItem('token', res.JWT);
-                localStorage.setItem('user', res.username);
-                this.username.set(res.username);
-            }
-            ));
+  readonly username = signal<string | null>(this.storage.username);
+  readonly role = signal<UserRole | null>(this.storage.role);
+  readonly isAdmin = computed(() => this.role() === 'ADMIN');
+  readonly isLoggedIn = computed(() => this.username() !== null);
+
+  register(credentials: RegisterRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/register`, credentials)
+      .pipe(tap(response => this.applySession(response)));
+  }
+
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/login`, credentials)
+      .pipe(tap(response => this.applySession(response)));
+  }
+
+  getToken(): string | null {
+    return this.storage.token;
+  }
+
+  logOut(): void {
+    this.storage.clear();
+    this.username.set(null);
+    this.role.set(null);
+  }
+
+  private applySession(response: LoginResponse): void {
+    const token = response.JWT ?? response.jwt;
+    if (!token) {
+      throw new Error('Authentication response did not include a token.');
     }
 
-    login(credentials: LoginRequest): Observable<LoginResponse> {
-        return this.http
-            .post<LoginResponse>(`${this.apiUrl}/login`, credentials)
-            .pipe(tap(res => 
-            {
-                localStorage.setItem('token', res.JWT);
-                localStorage.setItem('user', res.username);
-                this.username.set(res.username);
-            }));
-    }
-
-    getToken(): String | null {
-        if (typeof localStorage === 'undefined') {
-            return null;
-        }
-        return localStorage.getItem('token');
-    }
-
-    logOut() {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-        this.username.set(null);
-    }
+    const role: UserRole = response.userType === 'ADMIN' ? 'ADMIN' : 'USER';
+    this.storage.save({ token, username: response.username, role });
+    this.username.set(response.username);
+    this.role.set(role);
+  }
 }

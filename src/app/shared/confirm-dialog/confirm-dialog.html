@@ -1,0 +1,23 @@
+<div class="modal-overlay" (click)="cancelled.emit()">
+  <section
+    class="modal-dialog"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirm-dialog-title"
+    aria-describedby="confirm-dialog-message"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="dialog-icon" aria-hidden="true">!</div>
+    <h2 id="confirm-dialog-title">{{ title() }}</h2>
+    <p id="confirm-dialog-message">{{ message() }}</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="secondary-button" [disabled]="busy()" (click)="cancelled.emit()">
+        Cancel
+      </button>
+      <button type="button" class="danger-button" [disabled]="busy()" (click)="confirmed.emit()">
+        {{ busy() ? 'Deleting…' : confirmLabel() }}
+      </button>
+    </div>
+  </section>
+</div>
