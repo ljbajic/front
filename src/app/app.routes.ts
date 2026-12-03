@@ -2,11 +2,16 @@ import { Routes } from '@angular/router';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
-
-import { Home } from './pages/home/home';
+import { adminGuard } from './admin/admin.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  {
+    path: 'admin',
+    canActivate: [adminGuard],
+    loadChildren: () => import('./admin/admin.routes').then(module => module.adminRoutes),
+  },
+  { path: '**', redirectTo: '' },
 ];

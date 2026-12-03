@@ -1,0 +1,214 @@
+<section class="catalog">
+  <div class="catalog-heading">
+    <div>
+      <p class="eyebrow">System catalog</p>
+      <h1>{{ config().title }}</h1>
+      <p class="lede">{{ config().subtitle }}</p>
+    </div>
+    <button type="button" class="primary-button" (click)="openCreate()">
+      <span aria-hidden="true">+</span> Add {{ config().singular }}
+    </button>
+  </div>
+
+  @if (notice(); as notice) {
+    <div
+      class="notice"
+      [class.notice-error]="notice.kind === 'error'"
+      [attr.role]="notice.kind === 'error' ? 'alert' : 'status'"
+    >
+      {{ notice.text }}
+    </div>
+  }
+
+  <div class="table-card">
+    <div class="toolbar">
+      <label class="search-field">
+        <span class="visually-hidden">Search {{ config().title }}</span>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [value]="search()"
+          (input)="onSearchInput($event)"
+          [placeholder]="config().searchPlaceholder"
+        />
+        @if (search()) {
+          <button type="button" class="clear-search" aria-label="Clear search" (click)="clearSearch()">×</button>
+        }
+      </label>
+      <span class="result-count">{{ totalElements() }} {{ totalElements() === 1 ? 'item' : 'items' }}</span>
+    </div>
+
+    @if (loadError()) {
+      <div class="load-error" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary-button" (click)="load()">Try again</button>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">{{ config().title }} managed by administrators</caption>
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="ariaSort('name')">
+                <button type="button" class="sort-button" (click)="toggleSort('name')">
+                  Name <span class="sort-indicator" aria-hidden="true">{{ sortIndicator('name') }}</span>
+                </button>
+              </th>
+              <th scope="col" class="id-column" [attr.aria-sort]="ariaSort('id')">
+                <button type="button" class="sort-button" (click)="toggleSort('id')">
+                  ID <span class="sort-indicator" aria-hidden="true">{{ sortIndicator('id') }}</span>
+                </button>
+              </th>
+              <th scope="col" class="actions-column"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading()) {
+              <tr>
+                <td colspan="3" class="state-cell">Loading…</td>
+              </tr>
+            } @else {
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td class="name-cell">{{ item.name }}</td>
+                  <td class="id-cell">{{ item.id }}</td>
+                  <td class="actions-cell">
+                    <button type="button" class="link-button" (click)="openEdit(item)">Edit</button>
+                    <button type="button" class="link-button danger" (click)="askDelete(item)">Delete</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="state-cell">
+                    @if (search()) {
+                      No results for “{{ search() }}”.
+                    } @else {
+                      No {{ config().title.toLowerCase() }} yet.
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <label class="page-size">
+          Rows per page
+          <select (change)="onPageSizeChange($event)">
+            @for (size of pageSizes; track size) {
+              <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="page-controls">
+          <span class="range">{{ rangeStart() }}–{{ rangeEnd() }} of {{ totalElements() }}</span>
+          <span class="page-label">Page {{ page() + 1 }} of {{ displayTotalPages() }}</span>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="First page"
+            [disabled]="page() === 0 || loading()"
+            (click)="goToPage(0)"
+          >
+            «
+          </button>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Previous page"
+            [disabled]="page() === 0 || loading()"
+            (click)="goToPage(page() - 1)"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Next page"
+            [disabled]="page() + 1 >= displayTotalPages() || loading()"
+            (click)="goToPage(page() + 1)"
+          >
+            ›
+          </button>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Last page"
+            [disabled]="page() + 1 >= displayTotalPages() || loading()"
+            (click)="goToPage(displayTotalPages() - 1)"
+          >
+            »
+          </button>
+        </div>
+      </footer>
+    }
+  </div>
+</section>
+
+@if (editorOpen()) {
+  <div class="modal-overlay" (click)="closeEditor()">
+    <section
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="catalog-editor-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">{{ editing() ? 'Edit entry' : 'New entry' }}</p>
+          <h2 id="catalog-editor-title">
+            {{ editing() ? 'Edit ' + config().singular : 'Add ' + config().singular }}
+          </h2>
+        </div>
+        <button type="button" class="close-button" aria-label="Close editor" (click)="closeEditor()">×</button>
+      </div>
+
+      <form (submit)="save(); $event.preventDefault()" novalidate>
+        <div class="field">
+          <label for="catalog-name">Name</label>
+          <input
+            id="catalog-name"
+            #nameInput
+            type="text"
+            [formControl]="nameControl"
+            [class.bad-input]="nameControl.touched && nameControl.invalid"
+            maxlength="80"
+            autocomplete="off"
+          />
+          <span class="field-hint">Between 1 and 80 characters.</span>
+          @if (nameControl.touched && nameControl.hasError('required')) {
+            <span class="field-error" role="alert">Name is required.</span>
+          } @else if (nameControl.touched && nameControl.hasError('maxlength')) {
+            <span class="field-error" role="alert">Name must be 80 characters or fewer.</span>
+          } @else if (nameControl.touched && nameControl.hasError('inUse')) {
+            <span class="field-error" role="alert">This name is already in use.</span>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="secondary-button" [disabled]="saving()" (click)="closeEditor()">
+            Cancel
+          </button>
+          <button type="submit" class="primary-button" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (itemToDelete(); as item) {
+  <app-confirm-dialog
+    title="Delete entry"
+    [message]="'Delete “' + item.name + '” from ' + config().title.toLowerCase() + '? This cannot be undone.'"
+    confirmLabel="Delete"
+    [busy]="deleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()"
+  />
+}

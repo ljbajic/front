@@ -1,0 +1,27 @@
+<div class="recipe-types">
+  <div class="tabs" role="tablist" aria-label="Recipe type groups">
+    @for (tab of tabs; track tab.kind) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="kind() === tab.kind"
+        [class.active]="kind() === tab.kind"
+        (click)="kind.set(tab.kind)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  @switch (kind()) {
+    @case ('MEAL') {
+      <app-catalog-table [config]="configs.MEAL" />
+    }
+    @case ('DISH') {
+      <app-catalog-table [config]="configs.DISH" />
+    }
+    @case ('DIET') {
+      <app-catalog-table [config]="configs.DIET" />
+    }
+  }
+</div>

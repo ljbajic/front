@@ -1,0 +1,30 @@
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <p class="eyebrow">Administration</p>
+    <h1>System catalog</h1>
+    <p class="sidebar-copy">
+      Manage the values that power recipe creation, search and filtering across the application.
+    </p>
+
+    <nav aria-label="Administration sections">
+      <a routerLink="/admin/recipe-types" routerLinkActive="active">
+        <span class="nav-mark" aria-hidden="true">RT</span>
+        <span>Recipe types</span>
+      </a>
+      <a routerLink="/admin/ingredient-categories" routerLinkActive="active">
+        <span class="nav-mark" aria-hidden="true">IC</span>
+        <span>Ingredient categories</span>
+      </a>
+      <a routerLink="/admin/allergens" routerLinkActive="active">
+        <span class="nav-mark" aria-hidden="true">AL</span>
+        <span>Allergens</span>
+      </a>
+    </nav>
+
+    <p class="sidebar-note">This area is visible to administrators only.</p>
+  </aside>
+
+  <main class="admin-content">
+    <router-outlet />
+  </main>
+</div>

@@ -34,6 +34,7 @@ export class App {
 
   protected logOut(): void {
     this.auth.logOut();
+    void this.router.navigate(['/']);
   }
 
   protected logIn(): void {
