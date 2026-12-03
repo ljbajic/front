@@ -1,0 +1,82 @@
+<!--@if (username()) {-->
+  <main class="home">
+      <section class="profile-hero" aria-label="Profil korisnika">
+        <div class="profile-avatar">
+          @if (profilePictureUrl) {
+            <img [src]="profilePictureUrl"/>
+          } @else {
+            <img src="https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg">
+          }
+        </div>
+        <div class="profile-details">
+          <h1>{{ username() }}</h1>
+          <p class="profile-region"><span class="detail-label">Regija</span>{{ region || 'Nije navedena' }}</p>
+          <p class="profile-bio">
+            @if ( bio && bio.length > 250 ) {
+              @if (bio_hidden) {
+                {{ bio.substring(0, 250) }}... <span class="bio-toggle" (click)="bio_hidden=false">see more</span>
+              } @else {
+                {{ bio }} <span class="bio-toggle" (click)="bio_hidden=true">see less</span>
+              }
+            } @else {
+              {{ bio || 'Biografija još nije dodata.' }}
+            }
+          </p>
+        </div>
+        <div
+          class="profile-stat"
+          [attr.aria-label]="recipeCount === null ? 'Broj recepata nije dostupan' : 'Broj recepata: ' + recipeCount"
+        >
+          <span class="stat-value">{{ recipeCount ?? '--' }}</span>
+          <span class="stat-label">Recepta</span>
+        </div>
+      </section>
+
+    @if (loading) {
+      <p class="status">Učitavanje recepata...</p>
+    } @else if (errorMessage) {
+      <p class="status error">{{ errorMessage }}</p>
+    } @else {
+      <section>
+        <h2>Najpopularniji recepti</h2>
+        @if (popularRecipes.length) {
+          <div class="recipe-grid"> 
+            @for (recipe of popularRecipes; track recipe.id) {
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+
+      <section>
+        <h2>Najnoviji recepti</h2>
+        @if (newestRecipes.length) {
+          <div class="recipe-grid"> 
+            @for (recipe of newestRecipes; track recipe.id) {
+              <app-recipe-card [recipe]="recipe" [showRating]="true" />
+            }
+          </div>
+        } @else {
+          <p class="status">Trenutno nema recepata za prikaz.</p>
+        }
+      </section>
+
+      @if (username() === loggedInUsername()) {
+        <section>
+          <h2>Omiljeni recepti</h2>
+          @if (favoriteRecipes.length) {
+            <div class="recipe-grid"> 
+              @for (recipe of favoriteRecipes; track recipe.id) {
+                <app-recipe-card [recipe]="recipe" [showRating]="true" />
+              }
+            </div>
+          } @else {
+            <p class="status">Trenutno nema recepata za prikaz.</p>
+          }
+        </section>
+      }
+    }
+  </main>
+<!--}-->
