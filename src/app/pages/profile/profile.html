@@ -11,7 +11,17 @@
         <div class="profile-details">
           <h1>{{ username() }}</h1>
           <p class="profile-region"><span class="detail-label">Regija</span>{{ region || 'Nije navedena' }}</p>
-          <p class="profile-bio">{{ bio || 'Biografija još nije dodata.' }}</p>
+          <p class="profile-bio">
+            @if ( bio && bio.length > 250 ) {
+              @if (bio_hidden) {
+                {{ bio.substring(0, 250) }}... <span class="bio-toggle" (click)="bio_hidden=false">see more</span>
+              } @else {
+                {{ bio }} <span class="bio-toggle" (click)="bio_hidden=true">see less</span>
+              }
+            } @else {
+              {{ bio || 'Biografija još nije dodata.' }}
+            }
+          </p>
         </div>
         <div
           class="profile-stat"

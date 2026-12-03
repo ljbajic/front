@@ -65,12 +65,20 @@
 }
 
 .detail-label {
-  color: #294334;
+  color: #68756c;
 }
 
 .profile-bio {
   margin-top: 12px;
   color: #303630;
+}
+
+.bio-toggle {
+  color: #68756c;
+}
+
+.bio-toggle:hover {
+  cursor: pointer;
 }
 
 .profile-stat {
