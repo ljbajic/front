@@ -4,7 +4,7 @@
     @if (auth.username(); as username) {
       <nav class="main-nav" aria-label="Navigation">
         <a routerLink="/pantry">Pantry</a>
-        <a routerLink="/profile">My Profile</a>
+        <a [routerLink]="['/profile', username]">My Profile</a>
         <a routerLink="/shopping-list">Shopping Lists</a>
       </nav>
       <p>You're logged in as {{ username }}</p>
