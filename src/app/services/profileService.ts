@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { API_URL } from './api';
-import { Observable, tap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Recipe } from '../shared/recipe-card/recipe-card';
 
 export interface ProfileData {
@@ -41,10 +41,10 @@ export class ProfileService {
 		);
 	}
 
-  public save(): void {
-    this.http
-      .post(`${this.apiUrl}/ljbajic`, {})
-      .pipe(tap(response => console.log(response)))
-      .subscribe();
+	public save(profile: ProfileData): Observable<void> {
+		return this.http.post<void>(
+			`${this.apiUrl}/${encodeURIComponent(profile.username)}`,
+			profile,
+		);
   }
 }

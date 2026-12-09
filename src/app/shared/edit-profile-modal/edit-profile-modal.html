@@ -22,12 +22,37 @@
 
       <div class="field">
         <label for="profile-region">Region</label>
-        <input id="profile-region" formControlName="region" type="text" maxlength="64" placeholder="Where are you from?" autocomplete="address-level1" />
+        <input
+          id="profile-region"
+          formControlName="region"
+          type="text"
+          maxlength="64"
+          placeholder="Where are you from?"
+          autocomplete="address-level1"
+          [class.bad-input]="profileForm.controls.region.errors !== null"
+        />
+        <span class="field-error">
+          @if (profileForm.controls.region.touched && profileForm.controls.region.hasError('maxlength')) {
+            Region must be 64 characters or fewer.
+          }
+        </span>
       </div>
 
       <div class="field">
         <label for="profile-biography">Biography</label>
-        <textarea id="profile-biography" formControlName="biography" rows="4" maxlength="1024" placeholder="A little about you..."></textarea>
+        <textarea
+          id="profile-biography"
+          formControlName="biography"
+          rows="4"
+          maxlength="1024"
+          placeholder="A little about you..."
+          [class.bad-input]="profileForm.controls.biography.errors !== null"
+        ></textarea>
+        <span class="field-error">
+          @if (profileForm.controls.biography.touched && profileForm.controls.biography.hasError('maxlength')) {
+            Biography must be 1024 characters or fewer.
+          }
+        </span>
       </div>
 
       <div class="field">

@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ProfileService } from '../../services/profileService';
+import type { FormError } from '../../services/authService';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 @Component({
@@ -48,7 +49,22 @@ export class EditProfileModal implements OnInit {
   }
 
   protected save(): void {
-		this.profileService.save();
+    const { username, region, biography } = this.profileForm.getRawValue();
+    this.profileService.save({ username, region, biography })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: err => {
+          const body = err.error as FormError | null;
+          if (body?.errors['region']) {
+            this.profileForm.controls.region.setErrors({ [body.errors['region']]: true });
+            this.profileForm.controls.region.markAsTouched();
+          }
+          if (body?.errors['biography']) {
+            this.profileForm.controls.biography.setErrors({ [body.errors['biography']]: true });
+            this.profileForm.controls.biography.markAsTouched();
+          }
+        },
+      });
   }
 
   protected deletePfp(): void {
