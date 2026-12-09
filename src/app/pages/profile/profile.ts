@@ -1,7 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Component, effect, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
 import { RecipeCard, type Recipe } from '../../shared/recipe-card/recipe-card';
 import { AuthService } from '../../services/authService';
 import { ProfileService } from '../../services/profileService';

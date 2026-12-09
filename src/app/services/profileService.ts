@@ -26,6 +26,22 @@ export class ProfileService {
 			.get<ProfileData>(`${this.apiUrl}/${username}`, {});
 	}
 
+	public uploadProfilePicture(username: string, file: File): Observable<void> {
+		const formData = new FormData();
+		formData.append('file', file);
+
+		return this.http.post<void>(
+			`${this.apiUrl}/${encodeURIComponent(username)}/profilePicture`,
+			formData,
+		);
+	}
+
+	public deleteProfilePicture(username: string): Observable<void> {
+		return this.http.delete<void>(
+			`${this.apiUrl}/${encodeURIComponent(username)}/profilePicture`,
+		);
+	}
+
   public save(): void {
     this.http
       .post(`${this.apiUrl}/ljbajic`, {})

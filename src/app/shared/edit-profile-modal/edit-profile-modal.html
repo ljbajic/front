@@ -14,33 +14,37 @@
       <button type="button" class="close-button" aria-label="Close profile editor" (click)="close()">×</button>
     </div>
 
-    <form>
+    <form [formGroup]="profileForm">
       <div class="field">
         <label for="profile-username">Username</label>
-        <input id="profile-username" name="username" type="text" [value]="username" autocomplete="username" readonly />
+        <input id="profile-username" formControlName="username" type="text" autocomplete="username" />
       </div>
 
       <div class="field">
         <label for="profile-region">Region</label>
-        <input id="profile-region" name="region" type="text" placeholder="Where are you from?" autocomplete="address-level1" />
+        <input id="profile-region" formControlName="region" type="text" maxlength="64" placeholder="Where are you from?" autocomplete="address-level1" />
       </div>
 
       <div class="field">
         <label for="profile-biography">Biography</label>
-        <textarea id="profile-biography" name="biography" rows="4" placeholder="A little about you..."></textarea>
+        <textarea id="profile-biography" formControlName="biography" rows="4" maxlength="1024" placeholder="A little about you..."></textarea>
       </div>
 
       <div class="field">
         <label for="profile-picture">Profile picture</label>
-        <input
-          id="profile-picture"
-          name="profile-picture"
-          type="file"
-          accept="image/*"
-          (change)="onProfilePictureSelected($event)"
-          aria-describedby="profile-picture-help profile-picture-error"
-        />
-        <span id="profile-picture-help" class="field-hint">Choose an image up to 500 KB.</span>
+        <div class="profile-picture-controls">
+          <input
+            id="profile-picture"
+            #profilePictureInput
+            name="profile-picture"
+            type="file"
+            accept="image/*"
+            (change)="onProfilePictureSelected($event)"
+            aria-describedby="profile-picture-help profile-picture-error"
+          />
+          <button type="button" class="destructive-button" aria-label="Remove profile picture" title="Remove profile picture" (click)="deletePfp()">Remove</button>
+        </div>
+        <span id="profile-picture-help" class="field-hint">Choose an image up to 5 MB.</span>
         @if (profilePictureName) {
           <span class="field-hint" aria-live="polite">{{ profilePictureName }}</span>
         }
@@ -56,3 +60,13 @@
     </form>
   </section>
 </div>
+
+@if (deleteConfirmationOpen) {
+  <app-confirm-dialog
+    title="Remove profile picture?"
+    message="This will permanently delete your profile picture. Are you sure?"
+    confirmLabel="Remove"
+    (confirmed)="confirmDeletePfp()"
+    (cancelled)="cancelDeletePfp()"
+  />
+}

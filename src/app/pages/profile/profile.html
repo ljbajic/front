@@ -2,11 +2,7 @@
   <main class="home">
       <section class="profile-hero" aria-label="Profil korisnika">
         <div class="profile-avatar">
-          @if (profilePictureUrl()) {
-            <img [src]="profilePictureUrl()"/>
-          } @else {
-            <img src="https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg">
-          }
+          <img [src]="'http://localhost:8080/api/users/'+username()+'/profilePicture'">
         </div>
         <div class="profile-details">
           <h1>{{ username() }}</h1>
