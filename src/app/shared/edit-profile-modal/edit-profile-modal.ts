@@ -35,13 +35,14 @@ export class EditProfileModal {
       return;
     }
 
-    if (file.size > 500 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       input.value = '';
       this.profilePictureName = null;
-      this.profilePictureError = 'Slika mora biti manja od 500 KB.';
+      this.profilePictureError = 'Slika mora biti manja od 5MB.';
       return;
     }
 
     this.profilePictureName = file.name;
+
   }
 }
