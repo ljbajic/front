@@ -6,6 +6,8 @@ export interface Recipe {
   name: string;
   imageUrl?: string | null;
   averageRating?: number | null;
+  missingIngredients?: number | null;
+  canPrepareNow?: boolean | null;
 }
 
 @Component({

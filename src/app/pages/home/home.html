@@ -1,50 +1,341 @@
-<!--@if (username()) {-->
-  <main class="home">
-    <h1>Dobro došli, {{ username() }}</h1>
+<main class="home">
+  <h1>Welcome, {{ username() }}</h1>
 
-    @if (loading) {
-      <p class="status">Učitavanje recepata...</p>
-    } @else if (errorMessage) {
-      <p class="status error">{{ errorMessage }}</p>
-    } @else {
-      <section>
-        <h2>Najpopularniji recepti</h2>
-        @if (popularRecipes.length) {
-          <div class="recipe-grid"> 
-            @for (recipe of popularRecipes; track recipe.id) {
-              <app-recipe-card [recipe]="recipe" [showRating]="true" />
-            }
-          </div>
-        } @else {
-          <p class="status">Trenutno nema recepata za prikaz.</p>
-        }
-      </section>
+  <form class="search-panel" (ngSubmit)="search(0)">
+    <div class="field">
+      <label for="recipe-title">Recipe name</label>
+      <input
+        id="recipe-title"
+        name="title"
+        type="search"
+        placeholder="Search recipes by name"
+        [(ngModel)]="title"
+      />
+    </div>
 
-      <section>
-        <h2>Najnoviji recepti</h2>
-        @if (newestRecipes.length) {
-          <div class="recipe-grid"> 
-            @for (recipe of newestRecipes; track recipe.id) {
-              <app-recipe-card [recipe]="recipe" [showRating]="true" />
-            }
-          </div>
-        } @else {
-          <p class="status">Trenutno nema recepata za prikaz.</p>
-        }
-      </section>
+    <fieldset>
+      <legend>Dish type</legend>
+      @for (type of dishTypes; track type.id) {
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="selectedDishTypeIds.includes(type.id)"
+            (change)="toggleDishType(type.id)"
+          />
+          {{ type.name }}
+        </label>
+      }
+    </fieldset>
 
-      <section>
-        <h2>Recepti koje možete pripremiti</h2>
-        @if (makeableRecipes.length) {
-          <div class="recipe-grid"> 
-            @for (recipe of makeableRecipes; track recipe.id) {
-              <app-recipe-card [recipe]="recipe" [showRating]="true" />
-            }
+    <fieldset>
+      <legend>Diet type</legend>
+      @for (type of dietTypes; track type.id) {
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="selectedDietTypeIds.includes(type.id)"
+            (change)="toggleDietType(type.id)"
+          />
+          {{ type.name }}
+        </label>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Meal type</legend>
+      @for (type of mealTypes; track type.id) {
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="selectedMealTypeIds.includes(type.id)"
+            (change)="toggleMealType(type.id)"
+          />
+          {{ type.name }}
+        </label>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Preparation time</legend>
+      <div class="time-filter">
+        <label for="min-time">From</label>
+        <input
+          id="min-time"
+          name="minTime"
+          type="number"
+          min="0"
+          [(ngModel)]="minTime"
+        />
+        <select
+          name="minTimeUnit"
+          aria-label="Minimum time unit"
+          [(ngModel)]="minTimeUnit"
+        >
+          <option value="MINUTES">Minutes</option>
+          <option value="HOURS">Hours</option>
+        </select>
+
+        <label for="max-time">To</label>
+        <input
+          id="max-time"
+          name="maxTime"
+          type="number"
+          min="0"
+          [(ngModel)]="maxTime"
+        />
+        <select
+          name="maxTimeUnit"
+          aria-label="Maximum time unit"
+          [(ngModel)]="maxTimeUnit"
+        >
+          <option value="MINUTES">Minutes</option>
+          <option value="HOURS">Hours</option>
+        </select>
+      </div>
+
+      @if (timeError) {
+        <p class="error" role="alert">{{ timeError }}</p>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Exclude allergens</legend>
+      @for (allergen of allergens; track allergen.id) {
+        <label class="option">
+          <input
+            type="checkbox"
+            [checked]="excludedAllergenIds.includes(allergen.id)"
+            (change)="toggleAllergen(allergen.id)"
+          />
+          {{ allergen.name }}
+        </label>
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Available ingredients</legend>
+
+      <label for="ingredient-source">Ingredient source</label>
+      <select
+        id="ingredient-source"
+        name="ingredientSource"
+        [ngModel]="ingredientSource"
+        (ngModelChange)="onIngredientSourceChanged($event)"
+      >
+        <option value="NONE">Do not filter by ingredients</option>
+        <option value="MANUAL">Choose ingredients manually</option>
+        <option value="PANTRY">Use my pantry</option>
+      </select>
+
+      @if (ingredientSource === 'MANUAL' || ingredientSource === 'PANTRY') {
+        <div class="ingredient-picker">
+          <label for="ingredient-search">Find an ingredient</label>
+          <div class="ingredient-search-row">
+            <input
+              id="ingredient-search"
+              name="ingredientSearch"
+              type="search"
+              placeholder="Search the ingredient list"
+              [(ngModel)]="ingredientSearch"
+            />
+            <button type="button" (click)="loadIngredients()">
+              Search ingredients
+            </button>
           </div>
-        } @else {
-          <p class="status">Trenutno nema recepata za prikaz.</p>
+
+          @if (loadingIngredients) {
+            <p>Loading ingredients...</p>
+          } @else {
+            @for (ingredient of ingredients; track ingredient.id) {
+              <label class="option">
+                <input
+                  type="checkbox"
+                  [checked]="selectedIngredientIds.includes(ingredient.id)"
+                  (change)="toggleIngredient(ingredient.id)"
+                />
+                {{ ingredient.name }}
+              </label>
+
+              @if (
+                ingredientSource === 'PANTRY' && !isInPantry(ingredient.id)
+              ) {
+                <button
+                  type="button"
+                  (click)="addIngredientToPantry(ingredient.id)"
+                >
+                  Add to pantry
+                </button>
+              }
+            }
+          }
+
+          @if (ingredientError) {
+            <p class="error" role="alert">{{ ingredientError }}</p>
+          }
+        </div>
+      }
+
+      @if (ingredientSource === 'PANTRY') {
+        <div class="pantry-list">
+          <h3>My pantry</h3>
+
+          @if (pantryError) {
+            <p class="error" role="alert">{{ pantryError }}</p>
+          } @else if (loadingPantry) {
+            <p>Loading pantry...</p>
+          } @else if (pantryItems.length === 0) {
+            <p>Your pantry is empty.</p>
+          } @else {
+            @for (item of pantryItems; track item.id) {
+              <div class="pantry-item">
+                <span>{{ item.name }}</span>
+                <button
+                  type="button"
+                  (click)="removeIngredientFromPantry(item.id)"
+                >
+                  Remove
+                </button>
+              </div>
+            }
+          }
+        </div>
+
+        @if (!username()) {
+          <p class="error">Log in to use and edit your pantry.</p>
         }
-      </section>
+      }
+
+      @if (ingredientSource !== 'NONE') {
+        <label for="max-missing">
+          Maximum missing ingredients
+        </label>
+        <input
+          id="max-missing"
+          name="maxMissingIngredients"
+          type="number"
+          min="0"
+          [(ngModel)]="maxMissingIngredients"
+        />
+      }
+    </fieldset>
+
+    @if (catalogError) {
+      <p class="error" role="alert">{{ catalogError }}</p>
     }
-  </main>
-<!--}-->
+
+    <button type="submit" [disabled]="searching || loadingCatalogs">
+      {{ searching ? 'Searching...' : 'Search recipes' }}
+    </button>
+  </form>
+
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+
+  <section aria-live="polite">
+    <h2>Search results</h2>
+
+    @if (searching) {
+      <p>Loading recipes...</p>
+    } @else if (results.length === 0) {
+      <p>No recipes match the selected filters.</p>
+    } @else {
+      <p>Total results: {{ totalElements }}</p>
+
+      <div class="recipe-grid">
+        @for (recipe of results; track recipe.id) {
+          <article class="recipe-result">
+            <app-recipe-card [recipe]="recipe" [showRating]="true" />
+
+            @if (recipe.missingIngredients !== null) {
+              @if (recipe.canPrepareNow) {
+                <p class="match-status">
+                  You can prepare this recipe now.
+                </p>
+              } @else {
+                <p class="match-status">
+                  Missing ingredients: {{ recipe.missingIngredients }}
+                </p>
+              }
+            }
+          </article>
+        }
+      </div>
+
+      <nav class="pagination" aria-label="Search result pages">
+        <button
+          type="button"
+          [disabled]="currentPage <= 0 || searching"
+          (click)="changePage(currentPage - 1)"
+        >
+          Previous
+        </button>
+
+        <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+
+        <button
+          type="button"
+          [disabled]="currentPage + 1 >= totalPages || searching"
+          (click)="changePage(currentPage + 1)"
+        >
+          Next
+        </button>
+      </nav>
+    }
+  </section>
+  <section>
+    <h2>Popular recipes</h2>
+
+    @if (loadingPopular) {
+      <p>Loading popular recipes...</p>
+    } @else if (popularError) {
+      <p class="error" role="alert">{{ popularError }}</p>
+    } @else if (popularRecipes.length > 0) {
+      <div class="recipe-grid">
+        @for (recipe of popularRecipes; track recipe.id) {
+          <app-recipe-card [recipe]="recipe" [showRating]="true" />
+        }
+      </div>
+    } @else {
+      <p>No popular recipes are available.</p>
+    }
+  </section>
+
+  <section>
+    <h2>Newest recipes</h2>
+
+    @if (loadingNewest) {
+      <p>Loading newest recipes...</p>
+    } @else if (newestError) {
+      <p class="error" role="alert">{{ newestError }}</p>
+    } @else if (newestRecipes.length > 0) {
+      <div class="recipe-grid">
+        @for (recipe of newestRecipes; track recipe.id) {
+          <app-recipe-card [recipe]="recipe" [showRating]="true" />
+        }
+      </div>
+    } @else {
+      <p>No newest recipes are available.</p>
+    }
+  </section>
+
+  @if (username()) {
+    <section>
+      <h2>Recipes you can make</h2>
+
+      @if (loadingMakeable) {
+        <p>Loading recipes you can make...</p>
+      } @else if (makeableError) {
+        <p class="error" role="alert">{{ makeableError }}</p>
+      } @else if (makeableRecipes.length > 0) {
+        <div class="recipe-grid">
+          @for (recipe of makeableRecipes; track recipe.id) {
+            <app-recipe-card [recipe]="recipe" [showRating]="true" />
+          }
+        </div>
+      } @else {
+        <p>No recipes you can make are available.</p>
+      }
+    </section>
+  }
+</main>
