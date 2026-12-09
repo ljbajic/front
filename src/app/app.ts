@@ -1,9 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/authService';
+import { EditProfileModal } from './shared/edit-profile-modal/edit-profile-modal';
 
 @Component({
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, EditProfileModal],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -15,8 +16,6 @@ export class App {
   protected profileOpen = false;
   protected requestCategoryOpen = false;
   protected ingredientPickerOpen = false;
-  protected profilePictureName: string | null = null;
-  protected profilePictureError: string | null = null;
   protected ingredientSearch = '';
   protected selectedIngredients: string[] = [];
   protected readonly ingredients = [
@@ -47,8 +46,6 @@ export class App {
 
   protected closeProfile(): void {
     this.profileOpen = false;
-    this.profilePictureName = null;
-    this.profilePictureError = null;
   }
 
   protected openCategoryRequest(): void {
@@ -74,25 +71,5 @@ export class App {
     this.selectedIngredients = this.selectedIngredients.includes(ingredient)
       ? this.selectedIngredients.filter(selected => selected !== ingredient)
       : [...this.selectedIngredients, ingredient];
-  }
-
-  protected onProfilePictureSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    this.profilePictureError = null;
-
-    if (!file) {
-      this.profilePictureName = null;
-      return;
-    }
-
-    if (file.size > 500 * 1024) {
-      input.value = '';
-      this.profilePictureName = null;
-      this.profilePictureError = 'Slika mora biti manja od 500 KB.';
-      return;
-    }
-
-    this.profilePictureName = file.name;
   }
 }

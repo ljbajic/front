@@ -1,0 +1,58 @@
+<div class="modal-overlay" (click)="close()">
+  <section
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="profile-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">Your account</p>
+        <h2 id="profile-title">Edit Profile</h2>
+      </div>
+      <button type="button" class="close-button" aria-label="Close profile editor" (click)="close()">×</button>
+    </div>
+
+    <form>
+      <div class="field">
+        <label for="profile-username">Username</label>
+        <input id="profile-username" name="username" type="text" [value]="username" autocomplete="username" readonly />
+      </div>
+
+      <div class="field">
+        <label for="profile-region">Region</label>
+        <input id="profile-region" name="region" type="text" placeholder="Where are you from?" autocomplete="address-level1" />
+      </div>
+
+      <div class="field">
+        <label for="profile-biography">Biography</label>
+        <textarea id="profile-biography" name="biography" rows="4" placeholder="A little about you..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="profile-picture">Profile picture</label>
+        <input
+          id="profile-picture"
+          name="profile-picture"
+          type="file"
+          accept="image/*"
+          (change)="onProfilePictureSelected($event)"
+          aria-describedby="profile-picture-help profile-picture-error"
+        />
+        <span id="profile-picture-help" class="field-hint">Choose an image up to 500 KB.</span>
+        @if (profilePictureName) {
+          <span class="field-hint" aria-live="polite">{{ profilePictureName }}</span>
+        }
+        @if (profilePictureError) {
+          <span id="profile-picture-error" class="field-error" role="alert">{{ profilePictureError }}</span>
+        }
+      </div>
+
+      <div class="profile-actions">
+        <button type="button" class="cancel-button" (click)="close()">Cancel</button>
+        <button type="button" class="save-button" (click)="save()">Save</button>
+      </div>
+    </form>
+  </section>
+</div>
