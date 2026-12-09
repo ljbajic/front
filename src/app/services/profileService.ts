@@ -5,15 +5,14 @@ import { Observable, tap } from 'rxjs';
 import { Recipe } from '../shared/recipe-card/recipe-card';
 
 export interface ProfileData {
-	id: number;
+	id?: number;
 	username: string;
-	image: string | null;
 	region: string;
 	biography: string;
-	recipeCount: Number;
-	popular: Recipe[];
-	recent: Recipe[];
-	favorite: Recipe[] | null;
+	recipeCount?: number;
+	popular?: Recipe[];
+	recent?: Recipe[];
+	favorite?: Recipe[];
 }
 
 @Service()

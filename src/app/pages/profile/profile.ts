@@ -16,7 +16,6 @@ export class UserProfile {
   protected readonly loggedInUsername = this.auth.username;
 
   protected readonly username = input.required<string>();
-  protected readonly profilePictureUrl = signal<string | null>(null);
   protected readonly region = signal<string | null>(null);
   protected readonly bio = signal<string | null>(null);
   protected hideBio: boolean = true;
@@ -42,11 +41,10 @@ export class UserProfile {
       const subscription = this.profileService.getProfile(username)
         .subscribe({
         next: profile => {
-          this.profilePictureUrl.set(profile.image);
           this.region.set(profile.region);
           this.bio.set(profile.biography);
-          this.popularRecipes.set(profile.popular);
-          this.newestRecipes.set(profile.recent);
+          this.popularRecipes.set(profile.popular ?? []);
+          this.newestRecipes.set(profile.recent ?? []);
           this.favoriteRecipes.set(profile.favorite ?? []);
           this.loading.set(false);
         },
