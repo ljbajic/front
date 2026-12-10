@@ -11,6 +11,10 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'profile/:username', component: UserProfile },
   {
+    path: 'explore',
+    loadComponent: () => import('./pages/explore/explore').then(module => module.Explore),
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then(module => module.adminRoutes),
