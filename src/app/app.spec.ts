@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from './services/authService';
@@ -7,7 +9,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents();
   });
 
@@ -36,7 +42,7 @@ describe('App', () => {
     compiled.querySelector<HTMLButtonElement>('.header-button')?.click();
     fixture.detectChanges();
     expect(compiled.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(compiled.querySelector<HTMLInputElement>('#profile-username')?.readOnly).toBe(true);
+    expect(compiled.querySelector<HTMLInputElement>('#profile-username')?.disabled).toBe(true);
 
     compiled.querySelector<HTMLButtonElement>('.save-button')?.click();
     fixture.detectChanges();
@@ -47,7 +53,7 @@ describe('App', () => {
     expect(compiled.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it('should allow ingredient selection in the category request and keep it open on submit', async () => {
+  it('should open and close the category request dialog', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     TestBed.inject(AuthService).username.set('test-user');
@@ -57,22 +63,9 @@ describe('App', () => {
     compiled.querySelectorAll<HTMLButtonElement>('.header-button')[1].click();
     fixture.detectChanges();
 
-    compiled.querySelector<HTMLButtonElement>('#ingredient-picker-button')?.click();
-    fixture.detectChanges();
-    const search = compiled.querySelector<HTMLInputElement>('#ingredient-search')!;
-    search.value = 'olive';
-    search.dispatchEvent(new Event('input', { bubbles: true }));
-    fixture.detectChanges();
-
-    const option = compiled.querySelector<HTMLElement>('.ingredient-option');
-    expect(option?.textContent).toContain('Extra-virgin olive oil');
-    option?.querySelector<HTMLInputElement>('input')?.click();
-    fixture.detectChanges();
-    expect(compiled.querySelector('#ingredient-picker-button')?.textContent).toContain('1 selected');
-
-    compiled.querySelector<HTMLButtonElement>('.save-button')?.click();
-    fixture.detectChanges();
     expect(compiled.querySelector('[aria-labelledby="category-title"]')).not.toBeNull();
+    expect(compiled.querySelector<HTMLInputElement>('#category-name')).not.toBeNull();
+    expect(compiled.querySelector<HTMLInputElement>('#ingredient-search')).not.toBeNull();
 
     compiled.querySelector<HTMLButtonElement>('.cancel-button')?.click();
     fixture.detectChanges();

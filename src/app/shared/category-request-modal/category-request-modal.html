@@ -1,0 +1,115 @@
+<div class="modal-overlay" (click)="close()">
+  <section
+    class="modal-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="category-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">Help grow our ingredient list</p>
+        <h2 id="category-title">Request category</h2>
+      </div>
+      <button type="button" class="close-button" aria-label="Close category request" (click)="close()">×</button>
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <div class="field">
+        <label for="category-name">Proposed category name</label>
+        <input
+          id="category-name"
+          name="name"
+          type="text"
+          maxlength="80"
+          placeholder="e.g. Legumes"
+          [(ngModel)]="name"
+          [disabled]="submitted"
+          [class.bad-input]="errorText('name') !== ''"
+        />
+        @if (errorText('name'); as message) {
+          <span class="field-error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="ingredient-search">Ingredient that needs the category</label>
+        <input
+          id="ingredient-search"
+          name="ingredientSearch"
+          type="search"
+          placeholder="Search ingredients"
+          [(ngModel)]="ingredientSearch"
+          (ngModelChange)="onIngredientSearchChange($event)"
+          [disabled]="submitted"
+        />
+
+        <div class="ingredient-list" role="radiogroup" aria-label="Ingredients">
+          @if (loadingIngredients) {
+            <p class="field-hint">Loading ingredients…</p>
+          } @else {
+            @for (ingredient of ingredients; track ingredient.id) {
+              <label class="ingredient-option">
+                <input
+                  type="radio"
+                  name="ingredient"
+                  [value]="ingredient.id"
+                  [checked]="selectedIngredientId === ingredient.id"
+                  (change)="selectIngredient(ingredient.id)"
+                  [disabled]="submitted"
+                />
+                <span>{{ ingredient.name }}</span>
+              </label>
+            } @empty {
+              <p class="field-hint">{{ ingredientError || 'No ingredients found.' }}</p>
+            }
+          }
+        </div>
+
+        @if (ingredientError && ingredients.length > 0) {
+          <span class="field-error" role="alert">{{ ingredientError }}</span>
+        }
+        @if (errorText('ingredientId'); as message) {
+          <span class="field-error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="category-description">Explanation <span class="optional-label">(optional)</span></label>
+        <textarea
+          id="category-description"
+          name="description"
+          rows="3"
+          maxlength="500"
+          placeholder="Why is this category needed?"
+          [(ngModel)]="description"
+          [disabled]="submitted"
+        ></textarea>
+        @if (errorText('description'); as message) {
+          <span class="field-error" role="alert">{{ message }}</span>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <p class="field-error" role="alert">{{ errorMessage }}</p>
+      }
+
+      @if (submitted) {
+        <p class="success-message" role="status">
+          Request sent. An administrator will review it.
+        </p>
+      }
+
+      <div class="modal-actions">
+        @if (submitted) {
+          <button type="button" class="save-button" (click)="close()">Done</button>
+        } @else {
+          <button type="button" class="cancel-button" (click)="close()">Cancel</button>
+          <button type="submit" class="save-button" [disabled]="!canSubmit">
+            {{ submitting ? 'Sending…' : 'Submit' }}
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+</div>
