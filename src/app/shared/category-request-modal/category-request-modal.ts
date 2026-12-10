@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subject, catchError, debounceTime, distinctUntilChanged, finalize, of, startWith, switchMap, tap } from 'rxjs';
@@ -21,6 +21,7 @@ export class CategoryRequestModal implements OnInit {
 
   private readonly service = inject(CategoryRequestService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly searchTerms = new Subject<string>();
   private readonly errorMessages: Record<string, string> = {
     required: 'This field is required.',
@@ -48,6 +49,7 @@ export class CategoryRequestModal implements OnInit {
       tap(() => {
         this.loadingIngredients = true;
         this.ingredientError = '';
+        this.changeDetector.markForCheck();
       }),
       switchMap(term => this.service.searchIngredients(term).pipe(
         catchError(() => {
@@ -59,6 +61,7 @@ export class CategoryRequestModal implements OnInit {
     ).subscribe(ingredients => {
       this.ingredients = ingredients;
       this.loadingIngredients = false;
+      this.changeDetector.markForCheck();
     });
   }
 
@@ -100,6 +103,7 @@ export class CategoryRequestModal implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.submitting = false;
+          this.changeDetector.markForCheck();
         }),
       )
       .subscribe({
