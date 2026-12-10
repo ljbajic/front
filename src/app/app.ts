@@ -1,10 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/authService';
+import { CategoryRequestModal } from './shared/category-request-modal/category-request-modal';
 import { EditProfileModal } from './shared/edit-profile-modal/edit-profile-modal';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, EditProfileModal],
+  imports: [RouterOutlet, RouterLink, EditProfileModal, CategoryRequestModal],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -15,21 +16,6 @@ export class App {
   private readonly router = inject(Router);
   protected profileOpen = false;
   protected requestCategoryOpen = false;
-  protected ingredientPickerOpen = false;
-  protected ingredientSearch = '';
-  protected selectedIngredients: string[] = [];
-  protected readonly ingredients = [
-    'Freshly ground black pepper',
-    'Extra-virgin olive oil',
-    'Salt',
-  ];
-
-  protected get filteredIngredients(): string[] {
-    const search = this.ingredientSearch.trim().toLocaleLowerCase();
-    return this.ingredients.filter(ingredient =>
-      ingredient.toLocaleLowerCase().includes(search),
-    );
-  }
 
   protected logOut(): void {
     this.auth.logOut();
@@ -54,22 +40,5 @@ export class App {
 
   protected closeCategoryRequest(): void {
     this.requestCategoryOpen = false;
-    this.ingredientPickerOpen = false;
-    this.ingredientSearch = '';
-    this.selectedIngredients = [];
-  }
-
-  protected toggleIngredientPicker(): void {
-    this.ingredientPickerOpen = !this.ingredientPickerOpen;
-  }
-
-  protected updateIngredientSearch(event: Event): void {
-    this.ingredientSearch = (event.target as HTMLInputElement).value;
-  }
-
-  protected toggleIngredient(ingredient: string): void {
-    this.selectedIngredients = this.selectedIngredients.includes(ingredient)
-      ? this.selectedIngredients.filter(selected => selected !== ingredient)
-      : [...this.selectedIngredients, ingredient];
   }
 }
