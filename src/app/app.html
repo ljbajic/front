@@ -3,6 +3,7 @@
     <a href="/"><h1>Recepti</h1></a>
     @if (auth.username(); as username) {
       <nav class="main-nav" aria-label="Navigation">
+        <a routerLink="/explore">Explore</a>
         <a routerLink="/pantry">Pantry</a>
         <a [routerLink]="['/profile', username]">My Profile</a>
         <a routerLink="/shopping-list">Shopping Lists</a>

@@ -1,0 +1,74 @@
+<main class="explore">
+  <div class="page-heading">
+    <p class="eyebrow">Explore</p>
+    <h1>Recipes by country and region</h1>
+    <p class="lede">
+      Browse recipes grouped by where they come from, and narrow the list by
+      country or region.
+    </p>
+  </div>
+
+  <form class="filters">
+    <div class="field">
+      <label for="country-filter">Country</label>
+      <select
+        id="country-filter"
+        name="country"
+        [ngModel]="selectedCountry()"
+        (ngModelChange)="onCountryChange($event)"
+      >
+        <option value="">All countries</option>
+        @for (country of countries(); track country) {
+          <option [value]="country">{{ country }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="region-filter">Region</label>
+      <select
+        id="region-filter"
+        name="region"
+        [ngModel]="selectedRegion()"
+        (ngModelChange)="onRegionChange($event)"
+        [disabled]="regions().length === 0"
+      >
+        <option value="">All regions</option>
+        @for (region of regions(); track region) {
+          <option [value]="region">{{ region }}</option>
+        }
+      </select>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <p class="status">Loading recipes...</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (visibleGroups().length === 0) {
+    <p class="status">No recipes have an origin yet.</p>
+  } @else {
+    <div class="country-list">
+      @for (country of visibleGroups(); track country.country) {
+        <section class="country-group">
+          <h2>{{ country.country }}</h2>
+
+          @for (region of country.regions; track region.region) {
+            <div class="region-group">
+              <h3>
+                {{ region.region }}
+                <span class="count">{{ region.recipes.length }}</span>
+              </h3>
+
+              <div class="recipe-grid">
+                @for (recipe of region.recipes; track recipe.id) {
+                  <app-recipe-card [recipe]="recipe" [showRating]="true" />
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  }
+</main>
