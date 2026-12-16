@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/authService';
+import { NotificationService } from './services/notification.service';
 import { CategoryRequestModal } from './shared/category-request-modal/category-request-modal';
 import { EditProfileModal } from './shared/edit-profile-modal/edit-profile-modal';
 
@@ -13,9 +14,20 @@ import { EditProfileModal } from './shared/edit-profile-modal/edit-profile-modal
 export class App {
   protected readonly title = signal('radnicki-recepti');
   protected readonly auth = inject(AuthService);
+  protected readonly notifications = inject(NotificationService);
   private readonly router = inject(Router);
   protected profileOpen = false;
   protected requestCategoryOpen = false;
+
+  constructor() {
+    effect(() => {
+      if (this.auth.isLoggedIn()) {
+        this.notifications.refreshUnreadCount();
+      } else {
+        this.notifications.reset();
+      }
+    });
+  }
 
   protected logOut(): void {
     this.auth.logOut();

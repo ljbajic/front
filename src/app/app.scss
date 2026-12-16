@@ -29,6 +29,25 @@ main header {
   background: rgb(255 255 255 / 18%);
 }
 
+.notifications-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notification-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  color: var(--primary-color);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
 main header p {
   margin: 0 auto 0 0;
 }
