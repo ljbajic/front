@@ -1,8 +1,27 @@
 <!--@if (username()) {-->
   <main class="home">
       <section class="profile-hero" aria-label="Profil korisnika">
-        <div class="profile-avatar">
-          <img [src]="'http://localhost:8080/api/users/'+username()+'/profilePicture'">
+        <div class="profile-avatar-section">
+          <div class="profile-avatar">
+            <img
+              [src]="'http://localhost:8080/api/users/'+username()+'/profilePicture'"
+              [alt]="username() + ' profile photo'"
+            />
+          </div>
+
+          @if (canReportProfilePhoto()) {
+            <button
+              type="button"
+              class="report-button"
+              (click)="openPhotoReport()"
+            >
+              Report
+            </button>
+          }
+
+          @if (reportSubmitted()) {
+            <p class="report-success" role="status">Report submitted.</p>
+          }
         </div>
         <div class="profile-details">
           <h1>{{ username() }}</h1>
@@ -73,6 +92,50 @@
           }
         </section>
       }
+    }
+
+    @if (reportOpen()) {
+      <div class="report-overlay" (click)="closePhotoReport()">
+        <section
+          class="report-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="photo-report-title"
+          (click)="$event.stopPropagation()"
+        >
+          <h2 id="photo-report-title">Report profile photo</h2>
+
+          <form (ngSubmit)="submitPhotoReport()">
+            <label for="photo-report-reason">Reason</label>
+            <textarea
+              id="photo-report-reason"
+              name="reason"
+              rows="4"
+              maxlength="1000"
+              required
+              [(ngModel)]="reportReason"
+            ></textarea>
+
+            @if (reportError()) {
+              <p class="error" role="alert">{{ reportError() }}</p>
+            }
+
+            <div class="report-actions">
+              <button
+                type="button"
+                (click)="closePhotoReport()"
+                [disabled]="reportSubmitting()"
+              >
+                Cancel
+              </button>
+
+              <button type="submit" [disabled]="reportSubmitting()">
+                {{ reportSubmitting() ? 'Submitting...' : 'Submit report' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
     }
   </main>
 <!--}-->

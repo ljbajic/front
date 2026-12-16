@@ -130,6 +130,60 @@ h2 {
   color: #a12622;
 }
 
+.profile-avatar-section {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.report-button {
+  border: 1px solid #a12622;
+  border-radius: 6px;
+  padding: 6px 12px;
+  background: #fff;
+  color: #a12622;
+  cursor: pointer;
+}
+
+.report-success {
+  margin: 0;
+  color: #286b45;
+  font-size: 0.9rem;
+}
+
+.report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 45%);
+}
+
+.report-dialog {
+  width: min(440px, 100%);
+  padding: 24px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.report-dialog form {
+  display: grid;
+  gap: 12px;
+}
+
+.report-dialog textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 @media (max-width: 600px) {
   .home {
     padding-top: 20px;
