@@ -3,12 +3,14 @@ import { Home } from './pages/home/home';
 import { UserProfile } from './pages/profile/profile';
 import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
+import { ChangePassword } from './pages/change-password/change-password';
 import { adminGuard } from './admin/admin.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', component: Home },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  { path: 'change-password', component: ChangePassword },
   { path: 'profile/:username', component: UserProfile },
   {
     path: 'explore',

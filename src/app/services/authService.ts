@@ -16,6 +16,11 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface LoginResponse {
   id: number;
   email: string;
@@ -53,6 +58,10 @@ export class AuthService {
     return this.http
       .post<LoginResponse>(`${this.apiUrl}/login`, credentials)
       .pipe(tap(response => this.applySession(response)));
+  }
+
+  changePassword(credentials: ChangePasswordRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/changePassword`, credentials);
   }
 
   getToken(): string | null {

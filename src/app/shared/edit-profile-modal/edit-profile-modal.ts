@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ProfileService } from '../../services/profileService';
@@ -7,7 +8,7 @@ import type { FormError } from '../../services/authService';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [ReactiveFormsModule, ConfirmDialog],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmDialog],
   selector: 'app-edit-profile-modal',
   templateUrl: './edit-profile-modal.html',
   styleUrl: './edit-profile-modal.scss',

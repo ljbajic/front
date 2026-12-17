@@ -158,6 +158,21 @@ form {
   margin-top: 4px;
 }
 
+.change-password-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border: 1px solid #d9dfda;
+  border-radius: 12px;
+  color: #34443a;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .profile-actions button,
 .destructive-button {
   min-width: 104px;
