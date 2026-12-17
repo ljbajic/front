@@ -1,0 +1,190 @@
+:host {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.notifications {
+  width: min(920px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  color: #26352d;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #69786f;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+h1 {
+  margin: 0 0 8px;
+  color: #286b45;
+}
+
+.lede {
+  margin: 0;
+  max-width: 65ch;
+  color: #526258;
+}
+
+.summary {
+  margin: 0 0 12px;
+  color: #526258;
+  font-size: 14px;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #dbe3dd;
+  border-left: 4px solid #cbd6cd;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.notification.unread {
+  border-left-color: #2ac40f;
+  background: #f4fbf3;
+}
+
+.notification-body {
+  min-width: 0;
+}
+
+.notification-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: #69786f;
+  font-size: 12px;
+}
+
+.type {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #286b45;
+  background: #e8f8e4;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.unread-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #fff;
+  background: #2ac40f;
+  font-weight: 700;
+}
+
+.notification h2 {
+  margin: 10px 0 6px;
+  color: #26352d;
+  font-size: 1.08rem;
+}
+
+.message {
+  margin: 0;
+  color: #49594f;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.related {
+  margin: 8px 0 0;
+  color: #77847c;
+  font-size: 12px;
+}
+
+.read-toggle {
+  flex: 0 0 auto;
+  border: 1px solid #b9c9bd;
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: #286b45;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.read-toggle:hover:not(:disabled),
+.read-toggle:focus-visible {
+  background: #eef7ec;
+}
+
+.read-toggle:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+  color: #526258;
+  font-size: 14px;
+}
+
+.pagination button {
+  border: 1px solid #b9c9bd;
+  border-radius: 9px;
+  padding: 8px 12px;
+  color: #286b45;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pagination button:hover:not(:disabled),
+.pagination button:focus-visible {
+  background: #eef7ec;
+}
+
+.pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.status {
+  margin-top: 24px;
+  color: #68756c;
+}
+
+.error {
+  margin: 12px 0;
+  color: #a12622;
+}
+
+@media (max-width: 620px) {
+  .notification {
+    flex-direction: column;
+  }
+
+  .read-toggle {
+    align-self: stretch;
+  }
+}

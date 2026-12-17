@@ -15,6 +15,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/explore/explore').then(module => module.Explore),
   },
   {
+    path: 'notifications',
+    loadComponent: () =>
+      import('./pages/notifications/notifications').then(module => module.Notifications),
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then(module => module.adminRoutes),

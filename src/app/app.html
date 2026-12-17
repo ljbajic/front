@@ -4,6 +4,12 @@
     @if (auth.username(); as username) {
       <nav class="main-nav" aria-label="Navigation">
         <a routerLink="/explore">Explore</a>
+        <a routerLink="/notifications" class="notifications-link">
+          Notifications
+          @if (notifications.unreadCount() > 0) {
+            <span class="notification-badge">{{ notifications.unreadCount() }}</span>
+          }
+        </a>
         <a routerLink="/pantry">Pantry</a>
         <a [routerLink]="['/profile', username]">My Profile</a>
         <a routerLink="/shopping-list">Shopping Lists</a>
