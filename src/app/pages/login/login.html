@@ -43,7 +43,7 @@
           Lozinka je obavezna.
         } @else if (loginForm.controls['password'].touched && loginForm.controls['password'].hasError('minlength')) {
           Lozinka mora imati najmanje 6 karaktera.
-        } @else if (loginForm.controls['password'].touched && loginForm.controls['password'].hasError('wrong')) {
+        } @else if (loginForm.controls['password'].touched && loginForm.hasError('wrong')) {
           Imejl ili lozinka su neispravni.
         }
         </span>
