@@ -1,0 +1,58 @@
+<div class="type-picker" (focusout)="handleFocusOut($event)">
+  <label class="picker-label" [for]="label() + '-search'">{{ label() }}</label>
+  <input
+    [id]="label() + '-search'"
+    type="search"
+    [value]="query()"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="dropdownOpen()"
+    [attr.aria-controls]="label() + '-options'"
+    [disabled]="disabled()"
+    (input)="query.set($any($event.target).value); dropdownOpen.set(true)"
+    (focus)="dropdownOpen.set(true)"
+    (blur)="markTouched()"
+    (keydown.escape)="closeDropdown()"
+    [placeholder]="placeholder()"
+    autocomplete="off"
+  />
+
+  @if (dropdownOpen() && !disabled()) {
+    <div class="type-dropdown" [id]="label() + '-options'" role="listbox" [attr.aria-label]="label() + ' suggestions'">
+      @for (option of filteredOptions(); track option.id) {
+        <button
+          class="type-option"
+          type="button"
+          role="option"
+          aria-selected="false"
+          (mousedown)="$event.preventDefault()"
+          (click)="addType(option)"
+        >
+          <span>{{ option.name }}</span>
+          <span class="option-add" aria-hidden="true">+</span>
+        </button>
+      } @empty {
+        <p class="empty-list">
+          {{ options().length ? 'No matching types.' : 'No types are available yet.' }}
+        </p>
+      }
+    </div>
+  }
+
+  @if (selectedOptions().length > 0) {
+    <div class="selected-types" [attr.aria-label]="'Selected ' + label()">
+      @for (option of selectedOptions(); track option.id) {
+        <span class="selected-type">
+          {{ option.name }}
+          <button
+            type="button"
+            [disabled]="disabled()"
+            [attr.aria-label]="'Remove ' + option.name"
+            (click)="removeType(option.id)"
+          >×</button>
+        </span>
+      }
+    </div>
+  }
+</div>

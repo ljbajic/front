@@ -1,0 +1,103 @@
+<div class="ingredient-picker" (focusout)="handleFocusOut($event)">
+  <label class="visually-hidden" for="ingredient-search">Find an ingredient</label>
+  <input
+    id="ingredient-search"
+    type="search"
+    [value]="ingredientQuery()"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="dropdownOpen()"
+    aria-controls="ingredient-options"
+    [disabled]="disabled()"
+    (input)="ingredientQuery.set($any($event.target).value); dropdownOpen.set(true)"
+    (focus)="dropdownOpen.set(true)"
+    (blur)="markTouched()"
+    (keydown.escape)="closeDropdown()"
+    placeholder="Search and add ingredients"
+    autocomplete="off"
+  />
+
+  @if (dropdownOpen() && !disabled()) {
+    <div class="ingredient-dropdown" id="ingredient-options" role="listbox" aria-label="Ingredient suggestions">
+      @for (ingredient of filteredIngredients(); track ingredient.id) {
+        <button
+          class="ingredient-option"
+          type="button"
+          role="option"
+          aria-selected="false"
+          (mousedown)="$event.preventDefault()"
+          (click)="addIngredient(ingredient)"
+        >
+          <span>{{ ingredient.name }}</span>
+          <span class="option-add" aria-hidden="true">+</span>
+        </button>
+      } @empty {
+        <p class="empty-list">
+          {{ ingredients().length ? 'No ingredients match that search.' : 'No ingredients are available yet.' }}
+        </p>
+      }
+    </div>
+  }
+
+  @if (selected().length > 0) {
+    <div class="selected-ingredients" aria-label="Selected ingredients and amounts">
+      @for (item of selected(); track item.ingredientId) {
+        @if (ingredients().find(ingredient => ingredient.id === item.ingredientId); as ingredient) {
+          <div class="selected-ingredient-row">
+            <span class="selected-ingredient-name">{{ ingredient.name }}</span>
+            <div class="field amount-field">
+              <label [for]="'ingredient-amount-' + item.ingredientId">Amount <span aria-hidden="true">*</span></label>
+              <input
+                [id]="'ingredient-amount-' + item.ingredientId"
+                type="number"
+                step="any"
+                [value]="item.amount ?? ''"
+                [disabled]="disabled()"
+                [attr.aria-invalid]="amountInvalid(item)"
+                (input)="updateAmount(item.ingredientId, $event)"
+                (blur)="markTouched()"
+                placeholder="e.g. 200"
+              />
+              @if (amountInvalid(item)) {
+                <span class="field-error">Enter a quantity greater than zero.</span>
+              }
+            </div>
+            <div class="field unit-field">
+              <label [for]="'ingredient-unit-' + item.ingredientId">Unit <span aria-hidden="true">*</span></label>
+              <select
+                [id]="'ingredient-unit-' + item.ingredientId"
+                [value]="item.unit"
+                [disabled]="disabled()"
+                [attr.aria-invalid]="unitInvalid(item)"
+                (change)="updateUnit(item.ingredientId, $event)"
+                (blur)="markTouched()"
+              >
+                <option value="">Choose unit</option>
+                @for (unit of amountUnits; track unit.value) {
+                  <option [value]="unit.value">{{ unit.label }}</option>
+                }
+              </select>
+              @if (unitInvalid(item)) {
+                <span class="field-error">Choose a unit.</span>
+              }
+            </div>
+            <button
+              class="quiet-button"
+              type="button"
+              [disabled]="disabled()"
+              [attr.aria-label]="'Remove ' + ingredient.name"
+              (click)="removeIngredient(item.ingredientId)"
+            >
+              Remove
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>
+
+@if (touched() && selected().length === 0) {
+  <p class="field-error">Choose at least one ingredient.</p>
+}

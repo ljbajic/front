@@ -22,6 +22,16 @@ export const routes: Routes = [
       import('./pages/notifications/notifications').then(module => module.Notifications),
   },
   {
+    path: 'recipes/new',
+    loadComponent: () =>
+      import('./pages/recipe-editor/recipe-editor').then(module => module.RecipeEditor),
+  },
+  {
+    path: 'recipes/:id/edit',
+    loadComponent: () =>
+      import('./pages/recipe-editor/recipe-editor').then(module => module.RecipeEditor),
+  },
+  {
     path: 'admin',
     canActivate: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then(module => module.adminRoutes),

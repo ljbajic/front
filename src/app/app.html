@@ -4,6 +4,7 @@
     @if (auth.username(); as username) {
       <nav class="main-nav" aria-label="Navigation">
         <a routerLink="/explore">Explore</a>
+        <a routerLink="/recipes/new">Create recipe</a>
         <a routerLink="/notifications" class="notifications-link">
           Notifications
           @if (notifications.unreadCount() > 0) {

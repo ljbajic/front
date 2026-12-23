@@ -1,0 +1,35 @@
+<div class="image-picker" [class.cover-variant]="variant() === 'cover'">
+  <label class="picker-label" [for]="inputId">{{ label() }}</label>
+  <div class="picker-content">
+    @if (variant() === 'cover' || hasImage()) {
+      <div class="image-preview" [class.has-image]="hasImage()">
+        @if (previewUrl(); as url) {
+          <img [src]="url" [alt]="label() + ' preview'" />
+        } @else if (variant() === 'cover') {
+          <span class="preview-mark" aria-hidden="true">+</span>
+          <span>Photo preview</span>
+        }
+      </div>
+    }
+
+    <div class="picker-actions">
+      <input
+        #fileInput
+        [id]="inputId"
+        type="file"
+        accept="image/*"
+        [disabled]="disabled()"
+        (change)="selectImage($event)"
+        (blur)="markTouched()"
+      />
+      @if (variant() === 'cover') {
+        <p>Choose an image from your device.</p>
+      }
+      @if (hasImage()) {
+        <button class="remove-image" type="button" [disabled]="disabled()" (click)="removeImage(fileInput)">
+          Remove image
+        </button>
+      }
+    </div>
+  </div>
+</div>
