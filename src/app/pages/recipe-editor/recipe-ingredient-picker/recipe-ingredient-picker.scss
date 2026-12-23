@@ -1,0 +1,167 @@
+:host {
+  display: block;
+}
+
+.ingredient-picker {
+  position: relative;
+}
+
+.ingredient-picker > input,
+.field input,
+.field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  border: 1px solid #d9dfda;
+  border-radius: 12px;
+  padding: 0 15px;
+  color: #26372d;
+  background: #fff;
+  font: inherit;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ingredient-picker > input:focus,
+.field input:focus,
+.field select:focus {
+  border-color: #7c9884;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(83, 109, 91, 0.1);
+}
+
+.ingredient-dropdown {
+  position: absolute;
+  z-index: 30;
+  top: 58px;
+  left: 0;
+  width: 100%;
+  max-height: 220px;
+  margin-top: 0;
+  overflow-y: auto;
+  border: 1px solid #e3e8e4;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 28px rgba(48, 73, 55, 0.14);
+}
+
+.ingredient-option {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 8px 13px;
+  border: 0;
+  border-bottom: 1px solid #edf0ec;
+  color: #34443a;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ingredient-option:hover {
+  background: #f7faf7;
+}
+
+.option-add {
+  color: #527b5c;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.empty-list {
+  margin: 0;
+  padding: 14px;
+  color: #77847a;
+  font-size: 13px;
+}
+
+.selected-ingredients {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.selected-ingredient-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(110px, 1.1fr) minmax(100px, 0.8fr) auto;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid #e3e8e4;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fbfcfb;
+}
+
+.selected-ingredient-name {
+  color: #34443a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field label {
+  color: #34443a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.field label span {
+  color: #a84d46;
+}
+
+.field-error {
+  color: #a84d46;
+  font-size: 12px;
+}
+
+.quiet-button {
+  border: 0;
+  padding: 0;
+  color: #a05246;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 460px) {
+  .selected-ingredient-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .amount-field,
+  .unit-field {
+    grid-row: 2;
+  }
+
+  .amount-field {
+    grid-column: 1;
+  }
+
+  .unit-field {
+    grid-column: 2;
+  }
+}

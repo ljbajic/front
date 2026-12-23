@@ -1,0 +1,265 @@
+<main class="editor-page">
+  <div class="page-topline">
+    <a class="back-link" routerLink="/">Back to recipes</a>
+    <span class="draft-label">{{ isEditing() ? 'EDIT RECIPE' : 'NEW RECIPE' }}</span>
+  </div>
+
+  <header class="page-heading">
+    <div>
+      <h1>{{ isEditing() ? 'Edit recipe' : 'Create a recipe' }}</h1>
+    </div>
+    @if (isEditing()) {
+      <span class="edit-indicator">Recipe {{ recipeId() }}</span>
+    }
+  </header>
+
+  <form class="recipe-form" [formGroup]="form" (ngSubmit)="submit()">
+      @if (recipeLoadError()) {
+        <p class="load-notice" role="status">{{ recipeLoadError() }}</p>
+      }
+      <section class="form-section basics-section" aria-label="Recipe details">
+        <div class="basics-grid">
+          <div class="field name-field">
+            <label for="recipe-name">Recipe name <span aria-hidden="true">*</span></label>
+            <input
+              id="recipe-name"
+              type="text"
+              formControlName="name"
+              maxlength="120"
+              placeholder="e.g. Sunday tomato soup"
+              autocomplete="off"
+            />
+            @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+              <span class="field-error">Add a name for this recipe.</span>
+            }
+          </div>
+
+          <app-image-picker
+            class="cover-field"
+            formControlName="coverImage"
+            label="Cover image"
+            variant="cover"
+          />
+        </div>
+      </section>
+
+      <section class="form-section origin-section" aria-labelledby="origin-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="origin-heading">Recipe origin</h2>
+            <p>Add the place this recipe comes from. All fields are optional.</p>
+          </div>
+        </div>
+
+        <div class="origin-grid">
+          <div class="field">
+            <label for="recipe-country">Country</label>
+            <input id="recipe-country" type="text" formControlName="country" autocomplete="country-name" />
+          </div>
+          <div class="field">
+            <label for="recipe-region">Region</label>
+            <input id="recipe-region" type="text" formControlName="region" />
+          </div>
+          <div class="field">
+            <label for="recipe-city">City</label>
+            <input id="recipe-city" type="text" formControlName="city" autocomplete="address-level2" />
+          </div>
+          <div class="field">
+            <label for="recipe-latitude">Latitude</label>
+            <input id="recipe-latitude" type="text" inputmode="decimal" formControlName="latitude" />
+            @if (form.controls.latitude.touched && form.controls.latitude.hasError('numeric')) {
+              <span class="field-error">Use numbers only for latitude; decimals are allowed.</span>
+            } @else if (form.controls.latitude.touched && form.controls.latitude.invalid) {
+              <span class="field-error">Latitude must be between -90 and 90.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="recipe-longitude">Longitude</label>
+            <input id="recipe-longitude" type="text" inputmode="decimal" formControlName="longitude" />
+            @if (form.controls.longitude.touched && form.controls.longitude.hasError('numeric')) {
+              <span class="field-error">Use numbers only for longitude; decimals are allowed.</span>
+            } @else if (form.controls.longitude.touched && form.controls.longitude.invalid) {
+              <span class="field-error">Longitude must be between -180 and 180.</span>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section types-section" aria-labelledby="types-heading">
+        <div class="section-heading">
+          <div class="section-number">02</div>
+          <div>
+            <h2 id="types-heading">Recipe types</h2>
+            <p>Choose the categories that describe this recipe.</p>
+          </div>
+        </div>
+
+        @if (recipeTypeError()) {
+          <p class="load-notice" role="status">{{ recipeTypeError() }}</p>
+        }
+
+        <div class="recipe-types-grid">
+          <app-recipe-type-picker
+            label="Dish type"
+            [options]="dishTypes()"
+            placeholder="Search dish types"
+            formControlName="dishTypeIds"
+          />
+          <app-recipe-type-picker
+            label="Diet type"
+            [options]="dietTypes()"
+            placeholder="Search diet types"
+            formControlName="dietTypeIds"
+          />
+          <app-recipe-type-picker
+            label="Meal type"
+            [options]="mealTypes()"
+            placeholder="Search meal types"
+            formControlName="mealTypeIds"
+          />
+        </div>
+      </section>
+
+      <section class="form-section ingredients-section" aria-labelledby="ingredients-heading">
+        <div class="section-heading">
+          <div class="section-number">03</div>
+          <div>
+            <h2 id="ingredients-heading">Ingredients</h2>
+          </div>
+          <span class="selection-count">{{ form.controls.ingredients.value.length }} selected</span>
+        </div>
+
+        <div class="ingredient-picker-section">
+          @if (loading()) {
+            <p class="ingredient-status" role="status">Loading ingredients...</p>
+          }
+          @if (ingredientError()) {
+            <p class="load-notice" role="status">{{ ingredientError() }}</p>
+          }
+          <app-recipe-ingredient-picker
+            [ingredients]="ingredients()"
+            formControlName="ingredients"
+          />
+        </div>
+      </section>
+
+      <section class="form-section steps-section" aria-labelledby="steps-heading">
+        <div class="section-heading">
+          <div class="section-number">04</div>
+          <div>
+            <h2 id="steps-heading">Method</h2>
+            <p>Break the preparation into clear, useful steps.</p>
+          </div>
+          <button class="add-step-button" type="button" (click)="addStep()">
+            <span aria-hidden="true">+</span> Add step
+          </button>
+        </div>
+
+        <div class="step-list" formArrayName="steps">
+          @for (step of steps.controls; track step; let index = $index) {
+            <article class="step-card" [formGroupName]="index">
+              <div class="step-index">{{ (index + 1).toString().padStart(2, '0') }}</div>
+              <div class="step-content">
+                <div class="step-heading">
+                  <h3>Step {{ index + 1 }}</h3>
+                  <button
+                    class="remove-step-button"
+                    type="button"
+                    [attr.aria-label]="'Remove step ' + (index + 1)"
+                    (click)="removeStep(index)"
+                  >
+                    Remove step
+                  </button>
+                </div>
+
+                <div class="step-fields">
+                  <div class="field step-title-field">
+                    <label [for]="'step-title-' + index">Title <span aria-hidden="true">*</span></label>
+                    <input
+                      [id]="'step-title-' + index"
+                      type="text"
+                      formControlName="title"
+                      placeholder="e.g. Prepare the vegetables"
+                    />
+                    @if (step.controls.title.touched && step.controls.title.hasError('required')) {
+                      <span class="field-error">Add a title for this step.</span>
+                    }
+                  </div>
+
+                  <div class="field duration-field">
+                    <label [for]="'step-duration-' + index">
+                      Time
+                      @if (!durationIsOptional(step)) {
+                        <span aria-hidden="true">*</span>
+                      }
+                    </label>
+                    <div class="duration-input">
+                      <input
+                        [id]="'step-duration-' + index"
+                        type="number"
+                        min="1"
+                        step="1"
+                        [required]="!durationIsOptional(step)"
+                        formControlName="durationMinutes"
+                      />
+                      <span>min</span>
+                    </div>
+                  </div>
+
+                  <div class="field type-field">
+                    <label [for]="'step-type-' + index">Technique</label>
+                    <select
+                      [id]="'step-type-' + index"
+                      formControlName="type"
+                      (change)="updateStepDuration(index)"
+                    >
+                      @for (type of stepTypes; track type) {
+                        <option [value]="type">{{ type === 'RAW' ? 'No-cook' : (type === 'DEEPFRYING' ? 'Deep frying' : (type | titlecase)) }}</option>
+                      }
+                    </select>
+                  </div>
+
+                  <div class="field content-field">
+                    <label [for]="'step-content-' + index">Instructions <span aria-hidden="true">*</span></label>
+                    <textarea
+                      [id]="'step-content-' + index"
+                      formControlName="content"
+                      rows="4"
+                      placeholder="Describe what to do in this step..."
+                    ></textarea>
+                    @if (step.controls.content.touched && step.controls.content.hasError('required')) {
+                      <span class="field-error">Add the instructions for this step.</span>
+                    }
+                  </div>
+
+                  <app-image-picker
+                    class="field step-image-field"
+                    formControlName="image"
+                    label="Step image"
+                    variant="step"
+                  />
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+
+      @if (error()) {
+        <p class="message error-message" role="alert">{{ error() }}</p>
+      }
+      @if (success()) {
+        <p class="message success-message" role="status">{{ success() }}</p>
+      }
+
+      <footer class="form-footer">
+        <p><span aria-hidden="true">*</span> Required fields</p>
+        <div class="footer-actions">
+          <a class="cancel-link" routerLink="/">Cancel</a>
+          <button class="save-button" type="submit" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : (isEditing() ? 'Save changes' : 'Create recipe') }}
+          </button>
+        </div>
+      </footer>
+  </form>
+</main>

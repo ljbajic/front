@@ -1,0 +1,13 @@
+:host { display: block; min-width: 0; }
+.type-picker { position: relative; }
+.picker-label { display: block; margin-bottom: 8px; color: #34443a; font-size: 14px; font-weight: 700; }
+.type-picker > input { box-sizing: border-box; width: 100%; min-height: 52px; border: 1px solid #d9dfda; border-radius: 12px; padding: 0 15px; color: #26372d; background: #fff; font: inherit; }
+.type-picker > input:focus { border-color: #7c9884; outline: 0; box-shadow: 0 0 0 3px rgba(83, 109, 91, 0.1); }
+.type-dropdown { position: absolute; z-index: 30; width: 100%; max-height: 220px; margin-top: 6px; overflow-y: auto; border: 1px solid #e3e8e4; border-radius: 12px; background: #fff; box-shadow: 0 14px 28px rgba(48, 73, 55, 0.14); }
+.type-option { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 9px; padding: 8px 13px; border: 0; border-bottom: 1px solid #edf0ec; color: #34443a; background: #fff; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.type-option:hover { background: #f7faf7; }
+.option-add { color: #527b5c; font-size: 19px; font-weight: 700; }
+.empty-list { margin: 0; padding: 14px; color: #77847a; font-size: 13px; }
+.selected-types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.selected-type { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 7px 8px 7px 11px; color: #526d59; background: #edf3ed; font-size: 12px; font-weight: 700; }
+.selected-type button { width: 20px; height: 20px; border: 0; border-radius: 50%; padding: 0; color: #526d59; background: #dde7dd; line-height: 18px; cursor: pointer; }
