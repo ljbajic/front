@@ -4,9 +4,11 @@
     [alt]="recipe().name"
   />
 
-  <h3>{{ recipe().name }}</h3>
+  <div class="recipe-card-content">
+    <h3>{{ recipe().name }}</h3>
 
-  @if (showRating() && recipe().averageRating != null) {
-    <p>Ocjena: {{ recipe().averageRating }}</p>
-  }
+    @if (showRating() && recipe().averageRating != null) {
+      <p>Ocjena: {{ recipe().averageRating }}</p>
+    }
+  </div>
 </a>
