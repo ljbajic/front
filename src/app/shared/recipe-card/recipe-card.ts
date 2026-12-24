@@ -1,10 +1,10 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { API_URL } from '../../services/api';
 
 export interface Recipe {
   id: number;
   name: string;
-  imageUrl?: string | null;
   averageRating?: number | null;
   missingIngredients?: number | null;
   canPrepareNow?: boolean | null;
@@ -19,4 +19,6 @@ export interface Recipe {
 export class RecipeCard {
   readonly recipe = input.required<Recipe>();
   readonly showRating = input(false);
+
+  readonly headerImageUrlPrefix = `${API_URL}/recipes/`;
 }

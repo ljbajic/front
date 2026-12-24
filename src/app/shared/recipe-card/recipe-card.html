@@ -1,7 +1,8 @@
 <a class="recipe-card" [routerLink]="['/recipes', recipe().id]">
-  @if (recipe().imageUrl) {
-    <img [src]="recipe().imageUrl" [alt]="recipe().name" />
-  }
+  <img
+    [src]="headerImageUrlPrefix + recipe().id + '/headerImage'"
+    [alt]="recipe().name"
+  />
 
   <h3>{{ recipe().name }}</h3>
 
