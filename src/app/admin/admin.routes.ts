@@ -21,6 +21,13 @@ export const adminRoutes: Routes = [
         path: 'allergens',
         loadComponent: () => import('./allergens/allergens').then(module => module.Allergens),
       },
+      {
+        path: 'category-requests',
+        loadComponent: () =>
+          import('./category-requests/category-requests').then(
+            module => module.CategoryRequests,
+          ),
+      },
       { path: '**', redirectTo: 'recipe-types' },
     ],
   },

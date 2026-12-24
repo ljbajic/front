@@ -15,17 +15,32 @@ export interface CategoryRequestPayload {
   ingredientId: number;
 }
 
+export type CategoryRequestStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'ALTERNATIVE';
+
 export interface CategoryRequestResult extends CategoryRequestPayload {
   id: number;
   ingredientName: string;
   requestedBy: string;
   createdAt: string;
-  status: string;
+  status: CategoryRequestStatus;
+  adminNote: string | null;
+  resolvedCategoryId: number | null;
+  resolvedCategoryName: string | null;
+  resolvedAt: string | null;
+  resolvedBy: string | null;
 }
 
 export interface CategoryRequestFormError {
   message?: string;
   errors?: Record<string, string>;
+}
+
+export interface CategoryRequestPage {
+  content: CategoryRequestResult[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 }
 
 interface PageResponse<T> {
@@ -53,6 +68,15 @@ export class CategoryRequestService {
     return this.http.post<CategoryRequestResult>(
       `${API_URL}/ingredient-category-requests`,
       payload,
+    );
+  }
+
+  listMine(page = 0, size = 10): Observable<CategoryRequestPage> {
+    const params = new HttpParams().set('page', page).set('size', size);
+
+    return this.http.get<CategoryRequestPage>(
+      `${API_URL}/ingredient-category-requests/mine`,
+      { params },
     );
   }
 }

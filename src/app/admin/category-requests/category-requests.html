@@ -1,0 +1,318 @@
+<section class="requests">
+  <div class="requests-heading">
+    <div>
+      <p class="eyebrow">System catalog</p>
+      <h1>Category requests</h1>
+      <p class="lede">
+        Review ingredient categories proposed by users. Accept a proposal to create the category,
+        reject it, or point the ingredient to an existing category instead.
+      </p>
+    </div>
+    <button type="button" class="secondary-button" (click)="load()" [disabled]="loading()">
+      Refresh
+    </button>
+  </div>
+
+  @if (notice(); as notice) {
+    <div
+      class="notice"
+      [class.notice-error]="notice.kind === 'error'"
+      [attr.role]="notice.kind === 'error' ? 'alert' : 'status'"
+    >
+      {{ notice.text }}
+    </div>
+  }
+
+  <div class="status-tabs" role="tablist" aria-label="Filter by request status">
+    @for (tab of statusTabs; track tab.label) {
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="statusFilter() === tab.value"
+        [class.active]="statusFilter() === tab.value"
+        (click)="setStatus(tab.value)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  <div class="table-card">
+    <div class="toolbar">
+      <label class="search-field">
+        <span class="visually-hidden">Search category requests</span>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          [value]="search()"
+          (input)="onSearchInput($event)"
+          placeholder="Search by proposed name or ingredient…"
+        />
+        @if (search()) {
+          <button type="button" class="clear-search" aria-label="Clear search" (click)="clearSearch()">×</button>
+        }
+      </label>
+      <span class="result-count">{{ totalElements() }} {{ totalElements() === 1 ? 'request' : 'requests' }}</span>
+    </div>
+
+    @if (loadError()) {
+      <div class="load-error" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary-button" (click)="load()">Try again</button>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">Ingredient category requests</caption>
+          <thead>
+            <tr>
+              <th scope="col" [attr.aria-sort]="ariaSort('proposedName')">
+                <button type="button" class="sort-button" (click)="toggleSort('proposedName')">
+                  Proposed category
+                  <span class="sort-indicator" aria-hidden="true">{{ sortIndicator('proposedName') }}</span>
+                </button>
+              </th>
+              <th scope="col">Ingredient</th>
+              <th scope="col">Explanation</th>
+              <th scope="col">Requested by</th>
+              <th scope="col" [attr.aria-sort]="ariaSort('createdAt')">
+                <button type="button" class="sort-button" (click)="toggleSort('createdAt')">
+                  Submitted
+                  <span class="sort-indicator" aria-hidden="true">{{ sortIndicator('createdAt') }}</span>
+                </button>
+              </th>
+              <th scope="col">Status</th>
+              <th scope="col" class="actions-column"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading()) {
+              <tr>
+                <td colspan="7" class="state-cell">Loading…</td>
+              </tr>
+            } @else {
+              @for (request of requests(); track request.id) {
+                <tr>
+                  <td class="name-cell">
+                    {{ request.name }}
+                    @if (request.resolvedCategoryName && request.resolvedCategoryName !== request.name) {
+                      <span class="sub-line">→ {{ request.resolvedCategoryName }}</span>
+                    }
+                  </td>
+                  <td>{{ request.ingredientName }}</td>
+                  <td class="description-cell">
+                    @if (request.description) {
+                      {{ request.description }}
+                    } @else {
+                      <span class="muted">No explanation</span>
+                    }
+                    @if (request.adminNote) {
+                      <span class="sub-line">Admin note: {{ request.adminNote }}</span>
+                    }
+                  </td>
+                  <td>{{ request.requestedBy }}</td>
+                  <td class="date-cell">{{ formatDate(request.createdAt) }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-pending]="request.status === 'PENDING'"
+                      [class.status-accepted]="request.status === 'ACCEPTED'"
+                      [class.status-rejected]="request.status === 'REJECTED'"
+                      [class.status-alternative]="request.status === 'ALTERNATIVE'"
+                    >
+                      {{ statusLabel(request.status) }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    @if (request.status === 'PENDING') {
+                      <button type="button" class="link-button" (click)="openDecision('ACCEPTED', request)">
+                        Accept
+                      </button>
+                      <button type="button" class="link-button" (click)="openDecision('ALTERNATIVE', request)">
+                        Alternative
+                      </button>
+                      <button type="button" class="link-button danger" (click)="openDecision('REJECTED', request)">
+                        Reject
+                      </button>
+                    } @else {
+                      <span class="muted">Resolved</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="state-cell">
+                    @if (search()) {
+                      No requests match “{{ search() }}”.
+                    } @else {
+                      No category requests in this view.
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <label class="page-size">
+          Rows per page
+          <select (change)="onPageSizeChange($event)">
+            @for (size of pageSizes; track size) {
+              <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="page-controls">
+          <span class="range">{{ rangeStart() }}–{{ rangeEnd() }} of {{ totalElements() }}</span>
+          <span class="page-label">Page {{ page() + 1 }} of {{ displayTotalPages() }}</span>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="First page"
+            [disabled]="page() === 0 || loading()"
+            (click)="goToPage(0)"
+          >
+            «
+          </button>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Previous page"
+            [disabled]="page() === 0 || loading()"
+            (click)="goToPage(page() - 1)"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Next page"
+            [disabled]="page() + 1 >= displayTotalPages() || loading()"
+            (click)="goToPage(page() + 1)"
+          >
+            ›
+          </button>
+          <button
+            type="button"
+            class="page-button"
+            aria-label="Last page"
+            [disabled]="page() + 1 >= displayTotalPages() || loading()"
+            (click)="goToPage(displayTotalPages() - 1)"
+          >
+            »
+          </button>
+        </div>
+      </footer>
+    }
+  </div>
+</section>
+
+@if (decisionDialog(); as dialog) {
+  <div class="modal-overlay" (click)="closeDecision()">
+    <section
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="decision-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">Request #{{ dialog.request.id }}</p>
+          <h2 id="decision-title">{{ dialogTitle(dialog.mode) }}</h2>
+        </div>
+        <button type="button" class="close-button" aria-label="Close dialog" (click)="closeDecision()">×</button>
+      </div>
+
+      <div class="decision-summary">
+        <p>
+          <strong>{{ dialog.request.name }}</strong> for ingredient
+          <strong>{{ dialog.request.ingredientName }}</strong>
+          <span class="muted"> — requested by {{ dialog.request.requestedBy }}</span>
+        </p>
+        @if (dialog.request.description) {
+          <p class="muted">{{ dialog.request.description }}</p>
+        }
+      </div>
+
+      @switch (dialog.mode) {
+        @case ('ACCEPTED') {
+          <p class="decision-copy">
+            This will create the ingredient category “{{ dialog.request.name }}” and assign it to
+            “{{ dialog.request.ingredientName }}”. The requester will be notified.
+          </p>
+        }
+        @case ('REJECTED') {
+          <p class="decision-copy">
+            The request will be marked as rejected and no category will be created. The requester
+            will be notified.
+          </p>
+        }
+        @case ('ALTERNATIVE') {
+          <div class="field">
+            <label for="alternative-category">Existing category to suggest</label>
+            @if (categoriesLoading()) {
+              <p class="field-hint">Loading categories…</p>
+            } @else {
+              <select id="alternative-category" (change)="onAlternativeChange($event)" [disabled]="saving()">
+                <option value="0" [selected]="alternativeId() === null">Select a category…</option>
+                @for (category of categories(); track category.id) {
+                  <option
+                    [value]="category.id"
+                    [selected]="alternativeId() === category.id"
+                  >
+                    {{ category.name }}
+                  </option>
+                }
+              </select>
+            }
+            @if (alternativeError()) {
+              <span class="field-error" role="alert">{{ alternativeError() }}</span>
+            }
+            <span class="field-hint">
+              The ingredient will be assigned to this category and the requester will be told the
+              proposal was redirected.
+            </span>
+          </div>
+        }
+      }
+
+      <div class="field">
+        <label for="decision-note">
+          Note to requester <span class="optional-label">(optional)</span>
+        </label>
+        <textarea
+          id="decision-note"
+          rows="3"
+          maxlength="500"
+          [value]="note()"
+          (input)="onNoteInput($event)"
+          [disabled]="saving()"
+          placeholder="Add context for the user who submitted this request."
+        ></textarea>
+      </div>
+
+      @if (dialogError()) {
+        <p class="field-error" role="alert">{{ dialogError() }}</p>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" [disabled]="saving()" (click)="closeDecision()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          [class.danger-button]="dialog.mode === 'REJECTED'"
+          [disabled]="saving() || categoriesLoading()"
+          (click)="submitDecision()"
+        >
+          {{ saving() ? 'Working…' : confirmLabel(dialog.mode) }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
