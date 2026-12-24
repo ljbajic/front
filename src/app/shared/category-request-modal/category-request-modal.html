@@ -9,107 +9,206 @@
     <div class="modal-heading">
       <div>
         <p class="eyebrow">Help grow our ingredient list</p>
-        <h2 id="category-title">Request category</h2>
+        <h2 id="category-title">{{ view === 'form' ? 'Request category' : 'My requests' }}</h2>
       </div>
       <button type="button" class="close-button" aria-label="Close category request" (click)="close()">×</button>
     </div>
 
-    <form (ngSubmit)="submit()">
-      <div class="field">
-        <label for="category-name">Proposed category name</label>
-        <input
-          id="category-name"
-          name="name"
-          type="text"
-          maxlength="80"
-          placeholder="e.g. Legumes"
-          [(ngModel)]="name"
-          [disabled]="submitted"
-          [class.bad-input]="errorText('name') !== ''"
-        />
-        @if (errorText('name'); as message) {
-          <span class="field-error" role="alert">{{ message }}</span>
-        }
-      </div>
+    <div class="view-tabs" role="tablist" aria-label="Category request views">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="view === 'form'"
+        [class.active]="view === 'form'"
+        (click)="showView('form')"
+      >
+        New request
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="view === 'mine'"
+        [class.active]="view === 'mine'"
+        (click)="showView('mine')"
+      >
+        My requests
+      </button>
+    </div>
 
-      <div class="field">
-        <label for="ingredient-search">Ingredient that needs the category</label>
-        <input
-          id="ingredient-search"
-          name="ingredientSearch"
-          type="search"
-          placeholder="Search ingredients"
-          [(ngModel)]="ingredientSearch"
-          (ngModelChange)="onIngredientSearchChange($event)"
-          [disabled]="submitted"
-        />
-
-        <div class="ingredient-list" role="radiogroup" aria-label="Ingredients">
-          @if (loadingIngredients) {
-            <p class="field-hint">Loading ingredients…</p>
-          } @else {
-            @for (ingredient of ingredients; track ingredient.id) {
-              <label class="ingredient-option">
-                <input
-                  type="radio"
-                  name="ingredient"
-                  [value]="ingredient.id"
-                  [checked]="selectedIngredientId === ingredient.id"
-                  (change)="selectIngredient(ingredient.id)"
-                  [disabled]="submitted"
-                />
-                <span>{{ ingredient.name }}</span>
-              </label>
-            } @empty {
-              <p class="field-hint">{{ ingredientError || 'No ingredients found.' }}</p>
-            }
+    @if (view === 'form') {
+      <form (ngSubmit)="submit()">
+        <div class="field">
+          <label for="category-name">Proposed category name</label>
+          <input
+            id="category-name"
+            name="name"
+            type="text"
+            maxlength="80"
+            placeholder="e.g. Legumes"
+            [(ngModel)]="name"
+            [disabled]="submitted"
+            [class.bad-input]="errorText('name') !== ''"
+          />
+          @if (errorText('name'); as message) {
+            <span class="field-error" role="alert">{{ message }}</span>
           }
         </div>
 
-        @if (ingredientError && ingredients.length > 0) {
-          <span class="field-error" role="alert">{{ ingredientError }}</span>
+        <div class="field">
+          <label for="ingredient-search">Ingredient that needs the category</label>
+          <input
+            id="ingredient-search"
+            name="ingredientSearch"
+            type="search"
+            placeholder="Search ingredients"
+            [(ngModel)]="ingredientSearch"
+            (ngModelChange)="onIngredientSearchChange($event)"
+            [disabled]="submitted"
+          />
+
+          <div class="ingredient-list" role="radiogroup" aria-label="Ingredients">
+            @if (loadingIngredients) {
+              <p class="field-hint">Loading ingredients…</p>
+            } @else {
+              @for (ingredient of ingredients; track ingredient.id) {
+                <label class="ingredient-option">
+                  <input
+                    type="radio"
+                    name="ingredient"
+                    [value]="ingredient.id"
+                    [checked]="selectedIngredientId === ingredient.id"
+                    (change)="selectIngredient(ingredient.id)"
+                    [disabled]="submitted"
+                  />
+                  <span>{{ ingredient.name }}</span>
+                </label>
+              } @empty {
+                <p class="field-hint">{{ ingredientError || 'No ingredients found.' }}</p>
+              }
+            }
+          </div>
+
+          @if (ingredientError && ingredients.length > 0) {
+            <span class="field-error" role="alert">{{ ingredientError }}</span>
+          }
+          @if (errorText('ingredientId'); as message) {
+            <span class="field-error" role="alert">{{ message }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="category-description">Explanation <span class="optional-label">(optional)</span></label>
+          <textarea
+            id="category-description"
+            name="description"
+            rows="3"
+            maxlength="500"
+            placeholder="Why is this category needed?"
+            [(ngModel)]="description"
+            [disabled]="submitted"
+          ></textarea>
+          @if (errorText('description'); as message) {
+            <span class="field-error" role="alert">{{ message }}</span>
+          }
+        </div>
+
+        @if (errorMessage) {
+          <p class="field-error" role="alert">{{ errorMessage }}</p>
         }
-        @if (errorText('ingredientId'); as message) {
-          <span class="field-error" role="alert">{{ message }}</span>
-        }
-      </div>
 
-      <div class="field">
-        <label for="category-description">Explanation <span class="optional-label">(optional)</span></label>
-        <textarea
-          id="category-description"
-          name="description"
-          rows="3"
-          maxlength="500"
-          placeholder="Why is this category needed?"
-          [(ngModel)]="description"
-          [disabled]="submitted"
-        ></textarea>
-        @if (errorText('description'); as message) {
-          <span class="field-error" role="alert">{{ message }}</span>
-        }
-      </div>
-
-      @if (errorMessage) {
-        <p class="field-error" role="alert">{{ errorMessage }}</p>
-      }
-
-      @if (submitted) {
-        <p class="success-message" role="status">
-          Request sent. An administrator will review it.
-        </p>
-      }
-
-      <div class="modal-actions">
         @if (submitted) {
-          <button type="button" class="save-button" (click)="close()">Done</button>
-        } @else {
-          <button type="button" class="cancel-button" (click)="close()">Cancel</button>
-          <button type="submit" class="save-button" [disabled]="!canSubmit">
-            {{ submitting ? 'Sending…' : 'Submit' }}
+          <p class="success-message" role="status">
+            Request sent. An administrator will review it.
+          </p>
+          <button type="button" class="link-button" (click)="showView('mine')">
+            View my requests
           </button>
         }
+
+        <div class="modal-actions">
+          @if (submitted) {
+            <button type="button" class="save-button" (click)="close()">Done</button>
+          } @else {
+            <button type="button" class="cancel-button" (click)="close()">Cancel</button>
+            <button type="submit" class="save-button" [disabled]="!canSubmit">
+              {{ submitting ? 'Sending…' : 'Submit' }}
+            </button>
+          }
+        </div>
+      </form>
+    } @else {
+      <div class="mine-panel">
+        @if (mineLoading()) {
+          <p class="field-hint">Loading your requests…</p>
+        } @else if (mineError()) {
+          <div class="mine-error" role="alert">
+            <p class="field-error">{{ mineError() }}</p>
+            <button type="button" class="link-button" (click)="loadMine(minePage())">Try again</button>
+          </div>
+        } @else if (mineRequests().length === 0) {
+          <p class="field-hint">You have not requested any categories yet.</p>
+        } @else {
+          <p class="mine-summary">
+            {{ mineTotalElements() }} {{ mineTotalElements() === 1 ? 'request' : 'requests' }}
+          </p>
+          <ul class="request-list">
+            @for (request of mineRequests(); track request.id) {
+              <li class="request-item">
+                <div class="request-heading">
+                  <strong>{{ request.name }}</strong>
+                  <span
+                    class="status-badge"
+                    [class.status-pending]="request.status === 'PENDING'"
+                    [class.status-accepted]="request.status === 'ACCEPTED'"
+                    [class.status-rejected]="request.status === 'REJECTED'"
+                    [class.status-alternative]="request.status === 'ALTERNATIVE'"
+                  >
+                    {{ statusLabel(request.status) }}
+                  </span>
+                </div>
+                <p class="request-meta">
+                  Ingredient: {{ request.ingredientName }} · {{ formatDate(request.createdAt) }}
+                </p>
+                @if (request.description) {
+                  <p class="request-description">{{ request.description }}</p>
+                }
+                @if (request.resolvedCategoryName) {
+                  <p class="request-resolution">
+                    Category: <strong>{{ request.resolvedCategoryName }}</strong>
+                  </p>
+                }
+                @if (request.adminNote) {
+                  <p class="request-note">Administrator note: {{ request.adminNote }}</p>
+                }
+              </li>
+            }
+          </ul>
+
+          @if (mineTotalPages() > 1) {
+            <nav class="mine-pagination" aria-label="My category requests pages">
+              <button
+                type="button"
+                (click)="previousMinePage()"
+                [disabled]="minePage() === 0 || mineLoading()"
+              >
+                Previous
+              </button>
+              <span>Page {{ minePage() + 1 }} of {{ mineTotalPages() }}</span>
+              <button
+                type="button"
+                (click)="nextMinePage()"
+                [disabled]="minePage() + 1 >= mineTotalPages() || mineLoading()"
+              >
+                Next
+              </button>
+            </nav>
+          }
+        }
       </div>
-    </form>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-button" (click)="close()">Close</button>
+      </div>
+    }
   </section>
 </div>

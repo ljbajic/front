@@ -1,14 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subject, catchError, debounceTime, distinctUntilChanged, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import {
   CategoryRequestFormError,
+  CategoryRequestResult,
   CategoryRequestService,
+  CategoryRequestStatus,
   IngredientOption,
 } from '../../services/category-request.service';
+
+type ModalView = 'form' | 'mine';
 
 @Component({
   imports: [FormsModule],
@@ -29,6 +33,7 @@ export class CategoryRequestModal implements OnInit {
     inUse: 'A category with this name already exists.',
   };
 
+  protected view: ModalView = 'form';
   protected name = '';
   protected description = '';
   protected ingredientSearch = '';
@@ -40,6 +45,13 @@ export class CategoryRequestModal implements OnInit {
   protected submitted = false;
   protected errorMessage = '';
   protected fieldErrors: Record<string, string> = {};
+
+  protected readonly mineRequests = signal<CategoryRequestResult[]>([]);
+  protected readonly mineLoading = signal(false);
+  protected readonly mineError = signal('');
+  protected readonly minePage = signal(0);
+  protected readonly mineTotalPages = signal(0);
+  protected readonly mineTotalElements = signal(0);
 
   ngOnInit(): void {
     this.searchTerms.pipe(
@@ -63,6 +75,16 @@ export class CategoryRequestModal implements OnInit {
       this.loadingIngredients = false;
       this.changeDetector.markForCheck();
     });
+  }
+
+  protected showView(view: ModalView): void {
+    if (this.view === view) {
+      return;
+    }
+    this.view = view;
+    if (view === 'mine') {
+      this.loadMine(0);
+    }
   }
 
   protected onIngredientSearchChange(value: string): void {
@@ -118,6 +140,51 @@ export class CategoryRequestModal implements OnInit {
           }
         },
       });
+  }
+
+  protected loadMine(page: number): void {
+    this.mineLoading.set(true);
+    this.mineError.set('');
+
+    this.service.listMine(page, 10)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: response => {
+          this.mineRequests.set(response.content);
+          this.minePage.set(response.page);
+          this.mineTotalPages.set(response.totalPages);
+          this.mineTotalElements.set(response.totalElements);
+          this.mineLoading.set(false);
+        },
+        error: () => {
+          this.mineError.set('Could not load your requests. Please try again.');
+          this.mineLoading.set(false);
+        },
+      });
+  }
+
+  protected previousMinePage(): void {
+    if (this.minePage() > 0) {
+      this.loadMine(this.minePage() - 1);
+    }
+  }
+
+  protected nextMinePage(): void {
+    if (this.minePage() + 1 < this.mineTotalPages()) {
+      this.loadMine(this.minePage() + 1);
+    }
+  }
+
+  protected statusLabel(status: CategoryRequestStatus): string {
+    return status
+      .toLowerCase()
+      .split('_')
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  }
+
+  protected formatDate(value: string): string {
+    return new Date(value).toLocaleString();
   }
 
   protected close(): void {
