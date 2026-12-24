@@ -22,7 +22,7 @@ export class UserProfile {
   protected readonly region = signal<string | null>(null);
   protected readonly bio = signal<string | null>(null);
   protected hideBio: boolean = true;
-  protected readonly recipeCount: number | null = null;
+  protected readonly recipeCount = signal<number | null>(null);
 
   protected readonly popularRecipes = signal<Recipe[]>([]);
   protected readonly newestRecipes = signal<Recipe[]>([]);
@@ -98,6 +98,7 @@ export class UserProfile {
       this.errorMessage.set('');
       this.region.set(null);
       this.bio.set(null);
+      this.recipeCount.set(null);
       this.popularRecipes.set([]);
       this.newestRecipes.set([]);
       this.favoriteRecipes.set([]);
@@ -109,6 +110,7 @@ export class UserProfile {
           this.profileId.set(profile.id ?? null);
           this.region.set(profile.region);
           this.bio.set(profile.biography);
+          this.recipeCount.set(profile.recipeCount ?? null)
           this.popularRecipes.set(profile.popular ?? []);
           this.newestRecipes.set(profile.recent ?? []);
           this.favoriteRecipes.set(profile.favorite ?? []);

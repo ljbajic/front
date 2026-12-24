@@ -42,7 +42,7 @@
           class="profile-stat"
           [attr.aria-label]="recipeCount === null ? 'Broj recepata nije dostupan' : 'Broj recepata: ' + recipeCount"
         >
-          <span class="stat-value">{{ recipeCount ?? '--' }}</span>
+          <span class="stat-value">{{ recipeCount() ?? '--' }}</span>
           <span class="stat-label">Recepata</span>
         </div>
       </section>
