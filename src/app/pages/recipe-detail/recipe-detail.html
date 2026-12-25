@@ -1,11 +1,7 @@
 <main class="detail-page">
   @if (recipe(); as recipe) {
   <section class="recipe-hero" aria-labelledby="recipe-title">
-    @if (recipe.has_header) {
-      <img class="cover-image" [src]="coverImage" alt="A freshly prepared dish of roasted vegetables" />
-    } @else {
-      <div class="cover-placeholder" aria-hidden="true"></div>
-    }
+    <img class="cover-image" [src]="headerImageUrl()" />
     <div class="hero-shade"></div>
     <div class="hero-content">
       <h1 id="recipe-title">{{ recipe.title }}</h1>

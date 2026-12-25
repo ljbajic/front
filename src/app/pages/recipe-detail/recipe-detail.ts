@@ -88,7 +88,6 @@ export class RecipeDetail {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly recipeId = signal('1');
-  private readonly unavailableStepImages = signal<Set<number>>(new Set());
   protected readonly auth = inject(AuthService);
   protected readonly recipe = signal<RecipeDetailData | null>(null);
   protected readonly loading = signal(true);
@@ -96,8 +95,6 @@ export class RecipeDetail {
   protected readonly ratingStars = [1, 2, 3, 4, 5];
   protected readonly selectedRating = signal(0);
   protected readonly recipeTypeKinds: RecipeTypeKind[] = ['MEAL', 'DISH', 'DIET'];
-  protected readonly coverImage =
-    'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=1800&q=85';
 
   constructor() {
     this.route.paramMap.pipe(
@@ -108,7 +105,6 @@ export class RecipeDetail {
         this.loading.set(true);
         this.loadError.set(false);
         this.recipe.set(null);
-        this.unavailableStepImages.set(new Set());
       }),
       switchMap(id => this.http.get<RecipeDetailApiResponse>(`${API_URL}/recipes/${id}`).pipe(
         catchError(() => {
@@ -224,21 +220,12 @@ export class RecipeDetail {
     this.selectedRating.set(rating);
   }
 
-  protected stepImageUrl(stepIndex: number): string {
-    if (this.unavailableStepImages().has(stepIndex)) {
-      const sampleImages = [
-        'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1200&q=80',
-        'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80',
-      ];
-
-      return sampleImages[stepIndex] ?? this.coverImage;
-    }
-
-    return `${API_URL}/recipes/${this.recipeId()}/stepImages/${stepIndex}`;
+  protected headerImageUrl(): string {
+    return `${API_URL}/recipes/${this.recipeId()}/headerImage`;
   }
 
-  protected onStepImageError(stepIndex: number): void {
-    this.unavailableStepImages.update(indices => new Set([...indices, stepIndex]));
+  protected stepImageUrl(stepIndex: number): string {
+    return `${API_URL}/recipes/${this.recipeId()}/stepImages/${stepIndex}`;
   }
 
   protected readonly allergens = computed(() => {
