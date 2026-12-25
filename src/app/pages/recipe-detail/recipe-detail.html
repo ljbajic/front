@@ -1,0 +1,210 @@
+<main class="detail-page">
+  <section class="recipe-hero" aria-labelledby="recipe-title">
+    @if (recipe.has_header) {
+      <img class="cover-image" [src]="coverImage" alt="A freshly prepared dish of roasted vegetables" />
+    } @else {
+      <div class="cover-placeholder" aria-hidden="true"></div>
+    }
+    <div class="hero-shade"></div>
+    <div class="hero-content">
+      <h1 id="recipe-title">{{ recipe.title }}</h1>
+      <div class="hero-meta" aria-label="Recipe summary">
+        <span class="hero-caption">
+          <span class="rating"><span aria-hidden="true">★</span> {{ recipe.rating.toFixed(1) }}</span>
+          · {{ recipe.total_duration }} min · {{ recipe.diner_count }} people · {{ uniqueIngredientCount() }} ingredients
+        </span>
+      </div>
+    </div>
+    <div class="hero-actions-row">
+      @if (auth.isLoggedIn()) {
+        <div class="rating-control" role="group" aria-label="Rate this recipe">
+          @for (star of ratingStars; track star) {
+            <button
+              type="button"
+              class="rating-button"
+              [class.selected]="star > 5 - selectedRating()"
+              [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
+              [attr.aria-pressed]="star === selectedRating()"
+              (click)="setRating(star)"
+            >★</button>
+          }
+        </div>
+      }
+      <details class="recipe-actions">
+        <summary aria-label="Recipe actions">
+          Actions
+          <svg class="actions-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="actions-menu">
+          @if (isAuthor()) {
+            <button type="button" class="action-button">Edit recipe</button>
+            <button type="button" class="action-button danger-action">Delete recipe</button>
+          }
+          @if (auth.isLoggedIn()) {
+            <button type="button" class="action-button">Clone recipe</button>
+          }
+          <button type="button" class="action-button">View derived recipes</button>
+          @if (auth.isLoggedIn()) {
+            <div class="scale-control">
+              <label for="serving-count">Scale recipe</label>
+              <div class="scale-entry">
+                <input id="serving-count" type="number" min="1" step="1" placeholder="People" />
+                <button type="button" class="scale-button">Apply</button>
+              </div>
+            </div>
+            <button type="button" class="action-button">Report recipe</button>
+          }
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="recipe-body">
+    <aside class="recipe-aside" aria-label="Recipe information">
+      <section class="aside-section creator-section">
+        <p class="section-kicker">Created by</p>
+        <div class="creator-profile">
+          <img
+            class="creator-picture"
+            [src]="profilePictureUrl"
+            [alt]="recipe.author.username + ' profile picture'"
+          />
+          <div class="creator-copy">
+            <h2>{{ recipe.author.username }}</h2>
+            <p class="creator-region">{{ recipe.author.region }}</p>
+          </div>
+        </div>
+        <p class="creator-bio">{{ recipe.author.bio }}</p>
+      </section>
+
+      <section class="aside-section">
+        <p class="section-kicker">Recipe details</p>
+        <dl class="detail-list">
+          <div>
+            <dt>Rating</dt>
+            <dd><span class="rating-star" aria-hidden="true">★</span> {{ recipe.rating }} / 5</dd>
+          </div>
+          <div>
+            <dt>Added</dt>
+            <dd>{{ recipe.creation_date | date: 'longDate' }}</dd>
+          </div>
+          <div>
+            <dt>Origin</dt>
+            <dd>
+              {{ recipe.origin.city }}, {{ recipe.origin.region }}, {{ recipe.origin.country }}<br />
+              @if (recipe.origin.latitude !== null && recipe.origin.longitude !== null) {
+                <span class="coordinates">
+                  {{ recipe.origin.latitude }}, {{ recipe.origin.longitude }}
+                </span>
+              }
+            </dd>
+          </div>
+          @if (recipe.derived_from; as source) {
+            <div>
+              <dt>Derived from</dt>
+              <dd>
+                <a class="derived-recipe-link" [routerLink]="['/recipe', source.id]">{{ source.title }}</a>
+                <span class="derived-author">by <a [routerLink]="['/profile', source.author]">{{ source.author }}</a></span>
+              </dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="aside-section type-section">
+        <p class="section-kicker">Recipe types</p>
+        <dl class="detail-list type-list">
+          @for (kind of recipeTypeKinds; track kind) {
+            @if (recipeTypesByKind()[kind].length > 0) {
+              <div>
+                <dt>{{ kind | titlecase }}</dt>
+                <dd>
+                  @for (type of recipeTypesByKind()[kind]; track type.name; let last = $last) {
+                    {{ type.name }}@if (!last) {, }
+                  }
+                </dd>
+              </div>
+            }
+          }
+        </dl>
+      </section>
+
+      <section class="aside-section allergen-section" aria-labelledby="allergens-title">
+        <p class="section-kicker" id="allergens-title">Allergens</p>
+        @if (allergens().length > 0) {
+          <ul class="allergen-list">
+            @for (allergen of allergens(); track allergen) {
+              <li>{{ allergen }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="no-allergens">No declared allergens</p>
+        }
+      </section>
+
+    </aside>
+
+    <div class="recipe-content">
+      <section class="ingredients-section" aria-labelledby="ingredients-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="ingredients-title">Ingredients</h2>
+          </div>
+          <span class="item-count">{{ recipe.ingredients.length }} items</span>
+        </div>
+
+        <ul class="ingredient-list">
+          @for (ingredient of recipe.ingredients; track $index) {
+            <li>
+              <span class="ingredient-amount">{{ ingredient.amount }} {{ ingredient.unit.toLowerCase() }}</span>
+              <div class="ingredient-copy">
+                <span class="ingredient-name">{{ ingredient.name }}</span>
+                @if (ingredient.allergens.length > 0) {
+                  <span class="ingredient-allergens">
+                    Contains {{ ingredient.allergens.join(', ') }}
+                  </span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="method-section" aria-labelledby="method-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="method-title">Steps</h2>
+          </div>
+          <span class="item-count">{{ recipe.total_duration }} min total</span>
+        </div>
+
+        <ol class="step-list">
+          @for (step of recipe.steps; track $index; let index = $index) {
+            <li class="method-step">
+              <span class="step-number">{{ ($index + 1).toString().padStart(2, '0') }}</span>
+              <div class="step-copy">
+                <div class="step-heading">
+                  <h3>{{ step.title }}</h3>
+                  @if (step.duration) {
+                    <span class="step-duration">{{ step.duration }} min</span>
+                  }
+                </div>
+                <p>{{ step.content }}</p>
+                @if (step.has_image) {
+                  <img
+                    class="step-image"
+                    [src]="stepImageUrl(index)"
+                    [alt]="'Photo for ' + step.title"
+                    (error)="onStepImageError(index)"
+                  />
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+  </div>
+</main>
