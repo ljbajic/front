@@ -1,4 +1,5 @@
 <main class="detail-page">
+  @if (recipe(); as recipe) {
   <section class="recipe-hero" aria-labelledby="recipe-title">
     @if (recipe.has_header) {
       <img class="cover-image" [src]="coverImage" alt="A freshly prepared dish of roasted vegetables" />
@@ -11,7 +12,11 @@
       <div class="hero-meta" aria-label="Recipe summary">
         <span class="hero-caption">
           <span class="rating"><span aria-hidden="true">★</span> {{ recipe.rating.toFixed(1) }}</span>
-          · {{ recipe.total_duration }} min · {{ recipe.diner_count }} people · {{ uniqueIngredientCount() }} ingredients
+          · {{ recipe.total_duration }} min
+          @if (recipe.diner_count !== null) {
+            · {{ recipe.diner_count }} people
+          }
+          · {{ uniqueIngredientCount() }} ingredients
         </span>
       </div>
     </div>
@@ -68,7 +73,7 @@
         <div class="creator-profile">
           <img
             class="creator-picture"
-            [src]="profilePictureUrl"
+            [src]="profilePictureUrl(recipe.author.username)"
             [alt]="recipe.author.username + ' profile picture'"
           />
           <div class="creator-copy">
@@ -207,4 +212,9 @@
       </section>
     </div>
   </div>
+  } @else if (loading()) {
+    <p class="recipe-state" role="status">Loading recipe...</p>
+  } @else if (loadError()) {
+    <p class="recipe-state" role="alert">Recipe could not be loaded.</p>
+  }
 </main>

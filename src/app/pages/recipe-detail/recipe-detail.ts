@@ -1,7 +1,9 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { EMPTY, catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs';
 import { API_URL } from '../../services/api';
 import { AuthService } from '../../services/authService';
 import { RecipeStepType, RecipeTypeKind } from '../../services/recipe-editor.api';
@@ -22,9 +24,29 @@ interface RecipeDetailStep {
 }
 
 type RecipeDetailType = {
+  id?: number;
   name: string;
   kind: RecipeTypeKind;
 };
+
+interface RecipeDetailApiResponse {
+  title: string;
+  derivedFrom: {
+    id: number;
+    title: string;
+    author: string;
+  } | null;
+  author: RecipeDetailData['author'];
+  rating: number;
+  dinerCount: number | null;
+  creationDate: string;
+  hasHeader: boolean;
+  types: RecipeDetailType[];
+  totalDuration: number;
+  origin: RecipeDetailData['origin'];
+  ingredients: RecipeDetailIngredient[];
+  steps: Array<Omit<RecipeDetailStep, 'has_image'> & { hasImage: boolean }>;
+}
 
 interface RecipeDetailData {
   title: string;
@@ -39,7 +61,7 @@ interface RecipeDetailData {
     region: string;
   };
   rating: number;
-  diner_count: number;
+  diner_count: number | null;
   creation_date: string;
   has_header: boolean;
   types: RecipeDetailType[];
@@ -62,16 +84,68 @@ interface RecipeDetailData {
   styleUrl: './recipe-detail.scss',
 })
 export class RecipeDetail {
-  private readonly recipeId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '1';
+  private readonly route = inject(ActivatedRoute);
+  private readonly http = inject(HttpClient);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly recipeId = signal('1');
   private readonly unavailableStepImages = signal<Set<number>>(new Set());
   protected readonly auth = inject(AuthService);
+  protected readonly recipe = signal<RecipeDetailData | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal(false);
   protected readonly ratingStars = [1, 2, 3, 4, 5];
   protected readonly selectedRating = signal(0);
   protected readonly recipeTypeKinds: RecipeTypeKind[] = ['MEAL', 'DISH', 'DIET'];
   protected readonly coverImage =
     'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?auto=format&fit=crop&w=1800&q=85';
 
-  protected readonly recipe: RecipeDetailData = {
+  constructor() {
+    this.route.paramMap.pipe(
+      map(params => params.get('id') ?? '1'),
+      distinctUntilChanged(),
+      tap(id => {
+        this.recipeId.set(id);
+        this.loading.set(true);
+        this.loadError.set(false);
+        this.recipe.set(null);
+        this.unavailableStepImages.set(new Set());
+      }),
+      switchMap(id => this.http.get<RecipeDetailApiResponse>(`${API_URL}/recipes/${id}`).pipe(
+        catchError(() => {
+          this.loading.set(false);
+          this.loadError.set(true);
+          return EMPTY;
+        }),
+      )),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(response => {
+      this.recipe.set(this.toRecipeDetailData(response));
+      this.loading.set(false);
+    });
+  }
+
+  private toRecipeDetailData(response: RecipeDetailApiResponse): RecipeDetailData {
+    return {
+      title: response.title,
+      derived_from: response.derivedFrom ?? undefined,
+      author: response.author,
+      rating: response.rating,
+      diner_count: response.dinerCount,
+      creation_date: response.creationDate,
+      has_header: response.hasHeader,
+      types: response.types,
+      total_duration: response.totalDuration,
+      origin: response.origin,
+      ingredients: response.ingredients,
+      steps: response.steps.map(({ hasImage, ...step }) => ({
+        ...step,
+        has_image: hasImage,
+      })),
+    };
+  }
+
+  /* Sample recipe retained while validating the API response shape.
+  private readonly testRecipe: RecipeDetailData = {
     title: 'Slow-roasted tomato and butter bean stew',
     derived_from: {
       id: 122,
@@ -135,10 +209,16 @@ export class RecipeDetail {
       },
     ],
   };
+  */
 
-  protected readonly profilePictureUrl =
-    `${API_URL}/users/${encodeURIComponent(this.recipe.author.username)}/profilePicture`;
-  protected readonly isAuthor = computed(() => this.auth.username() === this.recipe.author.username);
+  protected readonly isAuthor = computed(() => {
+    const recipe = this.recipe();
+    return recipe !== null && this.auth.username() === recipe.author.username;
+  });
+
+  protected profilePictureUrl(username: string): string {
+    return `${API_URL}/users/${encodeURIComponent(username)}/profilePicture`;
+  }
 
   protected setRating(rating: number): void {
     this.selectedRating.set(rating);
@@ -154,23 +234,29 @@ export class RecipeDetail {
       return sampleImages[stepIndex] ?? this.coverImage;
     }
 
-    return `${API_URL}/recipes/${this.recipeId}/stepImages/${stepIndex}`;
+    return `${API_URL}/recipes/${this.recipeId()}/stepImages/${stepIndex}`;
   }
 
   protected onStepImageError(stepIndex: number): void {
     this.unavailableStepImages.update(indices => new Set([...indices, stepIndex]));
   }
 
-  protected readonly allergens = computed(() =>
-    [...new Set(this.recipe.ingredients.flatMap(ingredient => ingredient.allergens))].sort(),
-  );
+  protected readonly allergens = computed(() => {
+    const recipe = this.recipe();
+    return recipe
+      ? [...new Set(recipe.ingredients.flatMap(ingredient => ingredient.allergens))].sort()
+      : [];
+  });
   protected readonly uniqueIngredientCount = computed(() =>
-    new Set(this.recipe.ingredients.map(ingredient => ingredient.name)).size,
+    new Set((this.recipe()?.ingredients ?? []).map(ingredient => ingredient.name)).size,
   );
-  protected readonly recipeTypesByKind = computed<Record<RecipeTypeKind, RecipeDetailType[]>>(() => ({
-    MEAL: this.recipe.types.filter(type => type.kind === 'MEAL'),
-    DISH: this.recipe.types.filter(type => type.kind === 'DISH'),
-    DIET: this.recipe.types.filter(type => type.kind === 'DIET'),
-  }));
+  protected readonly recipeTypesByKind = computed<Record<RecipeTypeKind, RecipeDetailType[]>>(() => {
+    const types = this.recipe()?.types ?? [];
+    return {
+      MEAL: types.filter(type => type.kind === 'MEAL'),
+      DISH: types.filter(type => type.kind === 'DISH'),
+      DIET: types.filter(type => type.kind === 'DIET'),
+    };
+  });
 
 }
