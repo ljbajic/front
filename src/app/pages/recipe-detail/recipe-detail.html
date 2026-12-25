@@ -46,7 +46,9 @@
           @if (auth.isLoggedIn()) {
             <button type="button" class="action-button">Clone recipe</button>
           }
-          <button type="button" class="action-button">View derived recipes</button>
+          @if ( recipe.has_derivations ) {
+            <button type="button" class="action-button">View derived recipes</button>
+          }
           @if (auth.isLoggedIn()) {
             <div class="scale-control">
               <label for="serving-count">Scale recipe</label>

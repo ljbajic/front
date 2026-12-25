@@ -40,6 +40,7 @@ interface RecipeDetailApiResponse {
   rating: number;
   dinerCount: number | null;
   creationDate: string;
+  hasDerivations: boolean;
   types: RecipeDetailType[];
   totalDuration: number;
   origin: RecipeDetailData['origin'];
@@ -62,6 +63,7 @@ interface RecipeDetailData {
   rating: number;
   diner_count: number | null;
   creation_date: string;
+  has_derivations: boolean;
   types: RecipeDetailType[];
   total_duration: number;
   origin: {
@@ -126,6 +128,7 @@ export class RecipeDetail {
       rating: response.rating,
       diner_count: response.dinerCount,
       creation_date: response.creationDate,
+      has_derivations: response.hasDerivations,
       types: response.types,
       total_duration: response.totalDuration,
       origin: response.origin,
