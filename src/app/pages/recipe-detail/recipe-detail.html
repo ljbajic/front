@@ -46,17 +46,17 @@
           @if (auth.isLoggedIn()) {
             <button type="button" class="action-button">Clone recipe</button>
           }
-          @if ( recipe.has_derivations ) {
+          @if (recipe.has_derivations) {
             <button type="button" class="action-button">View derived recipes</button>
           }
-          @if (auth.isLoggedIn()) {
-            <div class="scale-control">
-              <label for="serving-count">Scale recipe</label>
-              <div class="scale-entry">
-                <input id="serving-count" type="number" min="1" step="1" placeholder="People" />
-                <button type="button" class="scale-button">Apply</button>
-              </div>
+          <div class="scale-control">
+            <label for="serving-count">Scale recipe</label>
+            <div class="scale-entry">
+              <input id="serving-count" type="number" min="1" step="1" placeholder="People" />
+              <button type="button" class="scale-button">Apply</button>
             </div>
+          </div>
+          @if (auth.isLoggedIn()) {
             <button type="button" class="action-button">Report recipe</button>
           }
         </div>
