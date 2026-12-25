@@ -40,7 +40,6 @@ interface RecipeDetailApiResponse {
   rating: number;
   dinerCount: number | null;
   creationDate: string;
-  hasHeader: boolean;
   types: RecipeDetailType[];
   totalDuration: number;
   origin: RecipeDetailData['origin'];
@@ -63,7 +62,6 @@ interface RecipeDetailData {
   rating: number;
   diner_count: number | null;
   creation_date: string;
-  has_header: boolean;
   types: RecipeDetailType[];
   total_duration: number;
   origin: {
@@ -128,7 +126,6 @@ export class RecipeDetail {
       rating: response.rating,
       diner_count: response.dinerCount,
       creation_date: response.creationDate,
-      has_header: response.hasHeader,
       types: response.types,
       total_duration: response.totalDuration,
       origin: response.origin,
@@ -156,7 +153,6 @@ export class RecipeDetail {
     rating: 4.5,
     diner_count: 4,
     creation_date: '2026-12-23',
-    has_header: true,
     types: [
       { name: 'Main course', kind: 'MEAL' },
       { name: 'Stew', kind: 'DISH' },
