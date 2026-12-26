@@ -17,7 +17,7 @@
       </div>
     </div>
     <div class="hero-actions-row">
-      @if (auth.isLoggedIn()) {
+      @if (auth.isLoggedIn() && !isAuthor()) {
         <div class="rating-control" role="group" aria-label="Rate this recipe">
           @for (star of ratingStars; track star) {
             <button
@@ -56,7 +56,7 @@
               <button type="button" class="scale-button">Apply</button>
             </div>
           </div>
-          @if (auth.isLoggedIn()) {
+          @if (auth.isLoggedIn() && !isAuthor()) {
             <button type="button" class="action-button">Report recipe</button>
           }
         </div>
