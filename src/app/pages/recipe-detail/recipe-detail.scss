@@ -173,7 +173,6 @@ span.scale-label {
   gap: 24px;
 }
 
-.eyebrow,
 .section-kicker {
   margin: 0 0 8px;
   color: #9a684d;
@@ -185,9 +184,7 @@ span.scale-label {
 .hero-content h1 {
   max-width: 720px;
   margin: 0;
-  font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
   font-size: clamp(2.4rem, 5vw, 4.4rem);
-  font-weight: 500;
   line-height: 1.03;
 }
 
@@ -397,13 +394,8 @@ span.scale-label {
 .section-heading h2 {
   margin: 0;
   color: #263b2e;
-  font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
   font-size: 2rem;
-  font-weight: 500;
-}
-
-.item-count {
-  transform: translateY(3px);
+  font-weight: 400;
 }
 
 .ingredient-list,
