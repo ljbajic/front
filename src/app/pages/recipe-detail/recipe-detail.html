@@ -67,7 +67,7 @@
                 <div class="creator-profile">
                     <img class="creator-picture" [src]="profilePictureUrl(recipe.author.username)" [alt]="recipe.author.username + ' profile picture'" />
                     <div class="creator-copy">
-                        <h2>{{ recipe.author.username }}</h2>
+                        <h2><a [href]="profileUrl(recipe.author.username)">{{ recipe.author.username }}</a></h2>
                         <p class="creator-region">{{ recipe.author.region }}</p>
                     </div>
                 </div>

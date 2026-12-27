@@ -145,6 +145,10 @@ export class RecipeDetail {
     return recipe !== null && this.auth.username() === recipe.author.username;
   });
 
+  protected profileUrl(username: string): string {
+    return `/profile/${encodeURIComponent(username)}`;
+  }
+
   protected profilePictureUrl(username: string): string {
     return `${API_URL}/users/${encodeURIComponent(username)}/profilePicture`;
   }
