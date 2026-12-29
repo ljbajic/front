@@ -34,6 +34,34 @@
             }
           </div>
 
+          <div class="field">
+            <label for="recipe-diner-count">Diners <span aria-hidden="true">*</span></label>
+            <input
+              id="recipe-diner-count"
+              type="number"
+              required
+              min="1"
+              step="1"
+              formControlName="dinerCount"
+              placeholder="e.g. 4"
+            />
+            @if (form.controls.dinerCount.touched && form.controls.dinerCount.hasError('required')) {
+              <span class="field-error">Add the number of diners.</span>
+            } @else if (form.controls.dinerCount.touched && form.controls.dinerCount.hasError('min')) {
+              <span class="field-error">Diner count must be at least 1.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="recipe-story">Recipe story</label>
+            <textarea
+              id="recipe-story"
+              formControlName="description"
+              rows="4"
+              placeholder="Share the story behind this recipe..."
+            ></textarea>
+          </div>
+
           <app-image-picker
             class="cover-field"
             formControlName="coverImage"

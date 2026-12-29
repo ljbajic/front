@@ -62,6 +62,8 @@ export interface RecipeEditorData {
   id: number;
   title: string;
   image: string | null;
+  description?: string | null;
+  dinerCount?: number | null;
   country?: string | null;
   region?: string | null;
   city?: string | null;
@@ -76,6 +78,8 @@ export interface RecipeEditorData {
 export interface RecipeEditorPayload {
   title: string;
   image: string | null;
+  description: string | null;
+  dinerCount: number | null;
   country: string | null;
   region: string | null;
   city: string | null;

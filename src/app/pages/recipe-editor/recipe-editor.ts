@@ -106,6 +106,10 @@ export class RecipeEditor implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(120)],
     }),
+    dinerCount: new FormControl<number | null>(null, {
+      validators: [Validators.required, Validators.min(1)],
+    }),
+    description: new FormControl('', { nonNullable: true }),
     coverImage: new FormControl<ImagePickerValue>({ file: null, url: null }, { nonNullable: true }),
     country: new FormControl('', { nonNullable: true }),
     region: new FormControl('', { nonNullable: true }),
@@ -181,6 +185,8 @@ export class RecipeEditor implements OnInit {
     const payload: RecipeEditorPayload = {
       title: this.form.controls.name.value.trim(),
       image: this.form.controls.coverImage.value.url,
+      description: this.form.controls.description.value.trim() || null,
+      dinerCount: this.form.controls.dinerCount.value,
       country: this.form.controls.country.value.trim() || null,
       region: this.form.controls.region.value.trim() || null,
       city: this.form.controls.city.value.trim() || null,
@@ -277,6 +283,8 @@ export class RecipeEditor implements OnInit {
   private populateForm(recipe: RecipeEditorData): void {
     this.form.controls.name.setValue(recipe.title);
     this.form.patchValue({
+      dinerCount: recipe.dinerCount ?? null,
+      description: recipe.description ?? '',
       country: recipe.country ?? '',
       region: recipe.region ?? '',
       city: recipe.city ?? '',
