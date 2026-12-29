@@ -207,7 +207,7 @@ span.scale-label {
 
 .rating-control {
   display: flex;
-  flex-direction: row-reverse;
+  flex-direction: row;
   align-items: center;
   gap: 2px;
   width: max-content;
@@ -270,9 +270,9 @@ span.scale-label {
 }
 
 .rating-button:hover,
-.rating-button:hover ~ .rating-button,
+.rating-button:has(~ .rating-button:hover),
 .rating-button:focus-visible,
-.rating-button:focus-visible ~ .rating-button,
+.rating-button:has(~ .rating-button:focus-visible),
 .rating-button.selected {
   color: #f1c46d;
   -webkit-text-stroke-color: #f1c46d;

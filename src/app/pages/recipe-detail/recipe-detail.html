@@ -22,7 +22,7 @@
                 <button
                     type="button"
                     class="rating-button"
-                    [class.selected]="star > 5 - selectedRating()"
+                    [class.selected]="star <= selectedRating()"
                     [attr.aria-label]="'Rate ' + star + ' out of 5 stars'"
                     [attr.aria-pressed]="star === selectedRating()"
                     (click)="setRating(star)">
