@@ -369,3 +369,10 @@ form {
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+
+.request-item.focused {
+  border-color: #8fd08a;
+  background: #f4fbf3;
+  box-shadow: inset 3px 0 0 #2ac40f;
+}

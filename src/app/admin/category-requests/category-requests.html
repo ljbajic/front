@@ -92,7 +92,7 @@
               </tr>
             } @else {
               @for (request of requests(); track request.id) {
-                <tr>
+                <tr [class.focused]="request.id === focusRequestId()">
                   <td class="name-cell">
                     {{ request.name }}
                     @if (request.resolvedCategoryName && request.resolvedCategoryName !== request.name) {

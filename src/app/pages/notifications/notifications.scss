@@ -115,6 +115,20 @@ h1 {
   font-size: 12px;
 }
 
+.related-link {
+  display: inline-block;
+  color: #286b45;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.related-link:hover,
+.related-link:focus-visible {
+  color: #1f4d33;
+}
+
 .read-toggle {
   flex: 0 0 auto;
   border: 1px solid #b9c9bd;

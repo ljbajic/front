@@ -22,6 +22,13 @@ export const routes: Routes = [
       import('./pages/notifications/notifications').then(module => module.Notifications),
   },
   {
+    path: 'category-requests',
+    loadComponent: () =>
+      import('./pages/my-category-requests/my-category-requests').then(
+        module => module.MyCategoryRequests,
+      ),
+  },
+  {
     path: 'recipes/new',
     loadComponent: () =>
       import('./pages/recipe-editor/recipe-editor').then(module => module.RecipeEditor),

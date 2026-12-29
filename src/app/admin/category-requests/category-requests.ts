@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, debounceTime, distinctUntilChanged, of, switchMap, tap } from 'rxjs';
 
@@ -35,6 +36,7 @@ interface RequestNotice {
 export class CategoryRequests {
   private readonly requestService = inject(AdminCategoryRequestService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly statusTabs: StatusTab[] = [
     { value: 'PENDING', label: 'Pending' },
@@ -66,13 +68,21 @@ export class CategoryRequests {
   protected readonly dialogError = signal('');
   protected readonly alternativeError = signal('');
 
-  protected readonly pageSizes = [5, 10, 20, 50];
+  protected readonly pageSizes = [5, 10, 20, 50, 100];
+  protected readonly focusRequestId = signal<number | null>(
+    this.parseFocusRequestId(),
+  );
 
   private readonly loadTrigger = new Subject<void>();
   private readonly searchInput = new Subject<string>();
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    if (this.focusRequestId() !== null) {
+      this.statusFilter.set(null);
+      this.pageSize.set(100);
+    }
+
     this.searchInput
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe(() => {
@@ -117,6 +127,8 @@ export class CategoryRequests {
         clearTimeout(this.noticeTimer);
       }
     });
+
+    this.load();
   }
 
   protected load(): void {
@@ -340,6 +352,11 @@ export class CategoryRequests {
       return body as ApiError;
     }
     return null;
+  }
+
+  private parseFocusRequestId(): number | null {
+    const value = Number(this.route.snapshot.queryParamMap.get('requestId'));
+    return Number.isInteger(value) && value > 0 ? value : null;
   }
 
   private describeError(error: unknown): string {
