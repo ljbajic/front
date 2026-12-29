@@ -1,12 +1,13 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs';
 import { API_URL } from '../../services/api';
 import { AuthService } from '../../services/authService';
 import { RecipeStepType, RecipeTypeKind } from '../../services/recipe-editor.api';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { ContentReportModal } from '../../shared/content-report-modal/content-report-modal';
 
 interface RecipeDetailIngredient {
@@ -82,13 +83,14 @@ interface RecipeDetailData {
 }
 
 @Component({
-  imports: [ContentReportModal, DatePipe, RouterLink, TitleCasePipe],
+  imports: [ConfirmDialog, ContentReportModal, DatePipe, RouterLink, TitleCasePipe],
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss',
 })
 export class RecipeDetail {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly recipeId = signal('1');
@@ -101,6 +103,10 @@ export class RecipeDetail {
   protected readonly isFavorite = signal(false);
   protected readonly reportOpen = signal(false);
   protected readonly reportSubmitted = signal(false);
+  protected readonly deleteDialogOpen = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal(false);
+  protected readonly deleteSucceeded = signal(false);
   protected readonly reportTargetId = computed(() => Number(this.recipeId()));
   protected readonly recipeTypeKinds: RecipeTypeKind[] = ['MEAL', 'DISH', 'DIET'];
 
@@ -186,6 +192,44 @@ export class RecipeDetail {
   protected recipeReportSubmitted(): void {
     this.reportOpen.set(false);
     this.reportSubmitted.set(true);
+  }
+
+  protected openDeleteDialog(): void {
+    this.deleteError.set(false);
+    this.deleteSucceeded.set(false);
+    this.deleteDialogOpen.set(true);
+  }
+
+  protected closeDeleteDialog(): void {
+    if (!this.deleting()) {
+      this.deleteDialogOpen.set(false);
+    }
+  }
+
+  protected deleteRecipe(): void {
+    if (this.deleting()) {
+      return;
+    }
+
+    this.deleting.set(true);
+    this.deleteError.set(false);
+    this.http.delete<void>(`${API_URL}/recipes/${this.recipeId()}`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.deleteSucceeded.set(true);
+      },
+      error: () => {
+        this.deleting.set(false);
+        this.deleteError.set(true);
+      },
+      });
+  }
+
+  protected goHome(): void {
+    this.deleteDialogOpen.set(false);
+    void this.router.navigate(['/']);
   }
 
   protected headerImageUrl(): string {

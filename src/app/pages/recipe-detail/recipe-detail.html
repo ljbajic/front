@@ -52,7 +52,7 @@
                 <div class="actions-menu">
                     @if (isAuthor()) {
                     <button type="button" class="action-button">Edit recipe</button>
-                    <button type="button" class="action-button danger-action">Delete recipe</button>
+                    <button type="button" class="action-button danger-action" (click)="openDeleteDialog()">Delete recipe</button>
                     } @if (auth.isLoggedIn()) {
                     <button type="button" class="action-button">Clone recipe</button>
                     } @if (recipe.has_derivations) {
@@ -209,6 +209,18 @@
         [targetId]="reportTargetId()"
         (closed)="closeRecipeReport()"
         (submitted)="recipeReportSubmitted()"
+    />
+    }
+    @if (deleteDialogOpen()) {
+    <app-confirm-dialog
+        [title]="deleteSucceeded() ? 'Recipe deleted' : 'Delete recipe?'"
+        [message]="deleteSucceeded() ? 'The recipe has been deleted.' : deleteError() ? 'There was an error deleting the recipe. Please try again.' : 'Are you sure you want to delete this recipe? This cannot be undone.'"
+        [confirmLabel]="deleteSucceeded() ? 'Go to home' : deleteError() ? 'Try again' : 'Yes, delete'"
+        cancelLabel="No"
+        [mode]="deleteSucceeded() ? 'success' : 'confirm'"
+        [busy]="deleting()"
+        (confirmed)="deleteSucceeded() ? goHome() : deleteRecipe()"
+        (cancelled)="closeDeleteDialog()"
     />
     }
     } @else if (loading()) {
