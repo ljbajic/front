@@ -190,7 +190,7 @@ span.scale-label {
 .hero-content h1 {
   max-width: 720px;
   margin: 0;
-  font-size: clamp(2.4rem, 5vw, 4.4rem);
+  font-size: clamp(2rem, 4vw, 3.6rem);
   line-height: 1.03;
 }
 
@@ -295,6 +295,19 @@ span.scale-label {
   z-index: 1;
 }
 
+.recipe-story {
+  margin-bottom: 18px;
+}
+
+.recipe-description {
+  max-width: 64ch;
+  margin: 0;
+  color: #526158;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
 .rating-button:hover,
 .rating-button:focus-visible {
   color: #ffe39e;
@@ -305,7 +318,7 @@ span.scale-label {
   display: grid;
   grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.8fr);
   gap: clamp(32px, 7vw, 90px);
-  padding-top: 50px;
+  padding-top: 32px;
 }
 
 .recipe-aside {
@@ -438,14 +451,14 @@ span.scale-label {
   align-items: flex-end;
   justify-content: space-between;
   gap: 14px;
-  padding-bottom: 8px;
+  padding-bottom: 5px;
   border-bottom: 1px solid #cfd9ce;
 }
 
 .section-heading h2 {
   margin: 0;
   color: #263b2e;
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: 400;
 }
 
@@ -457,7 +470,7 @@ span.scale-label {
 }
 
 .ingredient-list {
-  padding-top: 10px;
+  padding-top: 6px;
 }
 
 .ingredient-list li {
@@ -495,11 +508,11 @@ span.scale-label {
 }
 
 .method-section {
-  margin-top: 54px;
+  margin-top: 20px;
 }
 
 .step-list {
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .method-step {
@@ -588,13 +601,13 @@ span.scale-label {
   }
 
   .hero-content h1 {
-    font-size: 2.55rem;
+    font-size: 2.1rem;
   }
 
   .recipe-body {
     grid-template-columns: 1fr;
     gap: 34px;
-    padding-top: 30px;
+    padding-top: 20px;
   }
 
   .recipe-aside {
@@ -608,7 +621,7 @@ span.scale-label {
   }
 
   .method-section {
-    margin-top: 40px;
+    margin-top: 18px;
   }
 }
 

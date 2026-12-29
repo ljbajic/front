@@ -32,6 +32,7 @@ type RecipeDetailType = {
 
 interface RecipeDetailApiResponse {
   title: string;
+  description?: string | null;
   derivedFrom: {
     id: number;
     title: string;
@@ -52,6 +53,7 @@ interface RecipeDetailApiResponse {
 
 interface RecipeDetailData {
   title: string;
+  description?: string | null;
   derived_from?: {
     id: number;
     title: string;
@@ -133,6 +135,7 @@ export class RecipeDetail {
   private toRecipeDetailData(response: RecipeDetailApiResponse): RecipeDetailData {
     return {
       title: response.title,
+      description: response.description ?? null,
       derived_from: response.derivedFrom ?? undefined,
       author: response.author,
       rating: response.rating,

@@ -150,6 +150,12 @@
         </aside>
 
         <div class="recipe-content">
+            @if (recipe.description?.trim()) {
+            <section class="recipe-story">
+                <p class="recipe-description">{{ recipe.description }}</p>
+            </section>
+            }
+
             <section class="ingredients-section" aria-labelledby="ingredients-title">
                 <div class="section-heading">
                     <h2 id="ingredients-title">Ingredients</h2>
