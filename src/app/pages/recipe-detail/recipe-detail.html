@@ -66,7 +66,11 @@
                         <span class="scale-label">people</span>
                     </div>
                     @if (auth.isLoggedIn() && !isAuthor()) {
-                    <button type="button" class="action-button">Report recipe</button>
+                        @if (reportSubmitted()) {
+                        <p class="recipe-report-success" role="status">Report submitted.</p>
+                        } @else {
+                        <button type="button" class="action-button danger-action" (click)="openRecipeReport()">⚐ Report recipe</button>
+                        }
                     }
                 </div>
             </details>
@@ -193,6 +197,14 @@
             </section>
         </div>
     </div>
+    @if (reportOpen()) {
+    <app-content-report-modal
+        [targetType]="'RECIPE'"
+        [targetId]="reportTargetId()"
+        (closed)="closeRecipeReport()"
+        (submitted)="recipeReportSubmitted()"
+    />
+    }
     } @else if (loading()) {
     <p class="recipe-state" role="status">Loading recipe...</p>
     } @else if (loadError()) {

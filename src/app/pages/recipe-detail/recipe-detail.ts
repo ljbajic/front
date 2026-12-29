@@ -7,6 +7,7 @@ import { EMPTY, catchError, distinctUntilChanged, map, switchMap, tap } from 'rx
 import { API_URL } from '../../services/api';
 import { AuthService } from '../../services/authService';
 import { RecipeStepType, RecipeTypeKind } from '../../services/recipe-editor.api';
+import { ContentReportModal } from '../../shared/content-report-modal/content-report-modal';
 
 interface RecipeDetailIngredient {
   name: string;
@@ -79,7 +80,7 @@ interface RecipeDetailData {
 }
 
 @Component({
-  imports: [DatePipe, RouterLink, TitleCasePipe],
+  imports: [ContentReportModal, DatePipe, RouterLink, TitleCasePipe],
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss',
@@ -96,6 +97,9 @@ export class RecipeDetail {
   protected readonly ratingStars = [1, 2, 3, 4, 5];
   protected readonly selectedRating = signal(0);
   protected readonly isFavorite = signal(false);
+  protected readonly reportOpen = signal(false);
+  protected readonly reportSubmitted = signal(false);
+  protected readonly reportTargetId = computed(() => Number(this.recipeId()));
   protected readonly recipeTypeKinds: RecipeTypeKind[] = ['MEAL', 'DISH', 'DIET'];
 
   constructor() {
@@ -108,6 +112,8 @@ export class RecipeDetail {
         this.loadError.set(false);
         this.recipe.set(null);
         this.isFavorite.set(false);
+        this.reportOpen.set(false);
+        this.reportSubmitted.set(false);
       }),
       switchMap(id => this.http.get<RecipeDetailApiResponse>(`${API_URL}/recipes/${id}`).pipe(
         catchError(() => {
@@ -163,6 +169,20 @@ export class RecipeDetail {
 
   protected toggleFavorite(): void {
     this.isFavorite.update(isFavorite => !isFavorite);
+  }
+
+  protected openRecipeReport(): void {
+    this.reportSubmitted.set(false);
+    this.reportOpen.set(true);
+  }
+
+  protected closeRecipeReport(): void {
+    this.reportOpen.set(false);
+  }
+
+  protected recipeReportSubmitted(): void {
+    this.reportOpen.set(false);
+    this.reportSubmitted.set(true);
   }
 
   protected headerImageUrl(): string {
