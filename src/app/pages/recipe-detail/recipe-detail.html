@@ -102,15 +102,23 @@
                         <dt>Added</dt>
                         <dd>{{ recipe.creation_date | date: 'longDate' }}</dd>
                     </div>
+                    @if (originLocation() || recipe.origin.latitude != null || recipe.origin.longitude != null) {
                     <div>
                         <dt>Origin</dt>
                         <dd>
-                            {{ recipe.origin.city }}, {{ recipe.origin.region }}, {{ recipe.origin.country }}<br />
-                            @if (recipe.origin.latitude !== null && recipe.origin.longitude !== null) {
-                            <span class="coordinates"> {{ recipe.origin.latitude }}, {{ recipe.origin.longitude }} </span>
+                            @if (originLocation()) {
+                            <span>{{ originLocation() }}</span>
+                            }
+                            @if (recipe.origin.latitude != null || recipe.origin.longitude != null) {
+                            <span class="coordinates">
+                                @if (recipe.origin.latitude != null) { Latitude: {{ recipe.origin.latitude }} }
+                                @if (recipe.origin.latitude != null && recipe.origin.longitude != null) { · }
+                                @if (recipe.origin.longitude != null) { Longitude: {{ recipe.origin.longitude }} }
+                            </span>
                             }
                         </dd>
                     </div>
+                    }
                     @if (recipe.derived_from; as source) {
                     <div>
                         <dt>Derived from</dt>

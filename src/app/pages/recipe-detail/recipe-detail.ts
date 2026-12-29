@@ -31,6 +31,14 @@ type RecipeDetailType = {
   kind: RecipeTypeKind;
 };
 
+interface RecipeOrigin {
+  country?: string | null;
+  city?: string | null;
+  region?: string | null;
+  longitude?: number | null;
+  latitude?: number | null;
+}
+
 interface RecipeDetailApiResponse {
   title: string;
   description?: string | null;
@@ -47,7 +55,7 @@ interface RecipeDetailApiResponse {
   hasDerivations: boolean;
   types: RecipeDetailType[];
   totalDuration: number;
-  origin: RecipeDetailData['origin'];
+  origin?: RecipeOrigin | null;
   ingredients: RecipeDetailIngredient[];
   steps: Array<Omit<RecipeDetailStep, 'has_image'> & { hasImage: boolean }>;
 }
@@ -71,13 +79,7 @@ interface RecipeDetailData {
   has_derivations: boolean;
   types: RecipeDetailType[];
   total_duration: number;
-  origin: {
-    country: string;
-    city: string;
-    region: string;
-    longitude: number | null;
-    latitude: number | null;
-  };
+  origin: RecipeOrigin;
   ingredients: RecipeDetailIngredient[];
   steps: RecipeDetailStep[];
 }
@@ -150,7 +152,7 @@ export class RecipeDetail {
       has_derivations: response.hasDerivations,
       types: response.types,
       total_duration: response.totalDuration,
-      origin: response.origin,
+      origin: response.origin ?? {},
       ingredients: response.ingredients,
       steps: response.steps.map(({ hasImage, ...step }) => ({
         ...step,
@@ -249,6 +251,14 @@ export class RecipeDetail {
   protected readonly uniqueIngredientCount = computed(() =>
     new Set((this.recipe()?.ingredients ?? []).map(ingredient => ingredient.name)).size,
   );
+  protected readonly originLocation = computed(() => {
+    const origin = this.recipe()?.origin;
+    const parts = [origin?.city, origin?.region, origin?.country]
+      .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+      .map(part => part.trim());
+
+    return parts.length > 0 ? parts.join(', ') : null;
+  });
   protected readonly recipeTypesByKind = computed<Record<RecipeTypeKind, RecipeDetailType[]>>(() => {
     const types = this.recipe()?.types ?? [];
     return {
