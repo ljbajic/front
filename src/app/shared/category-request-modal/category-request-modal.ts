@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, OnInit, Output, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, OnInit, Output, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Subject, catchError, debounceTime, distinctUntilChanged, finalize, of, startWith, switchMap, tap } from 'rxjs';
@@ -21,6 +21,8 @@ type ModalView = 'form' | 'mine';
   styleUrl: './category-request-modal.scss',
 })
 export class CategoryRequestModal implements OnInit {
+  readonly initialView = input<'form' | 'mine'>('form');
+  readonly focusRequestId = input<number | null>(null);
   @Output() closed = new EventEmitter<void>();
 
   private readonly service = inject(CategoryRequestService);
@@ -54,6 +56,11 @@ export class CategoryRequestModal implements OnInit {
   protected readonly mineTotalElements = signal(0);
 
   ngOnInit(): void {
+    this.view = this.initialView();
+    if (this.view === 'mine') {
+      this.loadMine(0);
+    }
+
     this.searchTerms.pipe(
       startWith(''),
       debounceTime(200),
@@ -146,7 +153,8 @@ export class CategoryRequestModal implements OnInit {
     this.mineLoading.set(true);
     this.mineError.set('');
 
-    this.service.listMine(page, 10)
+    const size = this.focusRequestId() !== null ? 100 : 10;
+    this.service.listMine(page, size)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: response => {

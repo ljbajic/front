@@ -1,4 +1,6 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import {
@@ -42,13 +44,16 @@ describe('Notifications', () => {
   };
 
   let markedAsRead = false;
+  let latestNotification: WritableSignal<UserNotification | null>;
 
   beforeEach(async () => {
     markedAsRead = false;
+    latestNotification = signal<UserNotification | null>(null);
 
     await TestBed.configureTestingModule({
       imports: [Notifications],
       providers: [
+        provideRouter([]),
         {
           provide: NotificationService,
           useValue: {
@@ -63,6 +68,7 @@ describe('Notifications', () => {
             },
             markAsUnread: () => of(read),
             refreshUnreadCount: () => {},
+            latestNotification: latestNotification.asReadonly(),
           },
         },
       ],
@@ -83,6 +89,7 @@ describe('Notifications', () => {
     expect(text).toContain('Report status updated');
     expect(text).toContain('Unread');
     expect(text).toContain('Page 1 of 1');
+    expect(compiled.querySelector('.related-link')).toBeNull();
   });
 
   it('marks an unread notification as read', () => {
@@ -98,5 +105,41 @@ describe('Notifications', () => {
     expect(compiled.querySelector('.unread-label')).toBeNull();
     expect(compiled.querySelector<HTMLButtonElement>('.read-toggle')?.textContent)
       .toContain('Mark as unread');
+  });
+
+  it('prepends notifications delivered in real time', async () => {
+    const live: UserNotification = {
+      ...unread,
+      id: 3,
+      title: 'Category request submitted',
+      type: 'CATEGORY_REQUEST_CREATED',
+      relatedEntityType: 'INGREDIENT_CATEGORY_REQUEST',
+      relatedEntityId: 42,
+    };
+
+    latestNotification.set(live);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const titles = Array.from(compiled.querySelectorAll('.notification h2')).map(
+      heading => heading.textContent?.trim(),
+    );
+
+    expect(titles).toEqual([
+      'Category request submitted',
+      unread.title,
+      read.title,
+    ]);
+    expect(compiled.textContent).toContain('3 notifications');
+
+    const link = compiled.querySelector<HTMLAnchorElement>('.related-link');
+    expect(link?.textContent).toContain(
+      'View related ingredient category request #42',
+    );
+    expect(link?.getAttribute('href')).toBe(
+      '/admin/category-requests?requestId=42',
+    );
   });
 });

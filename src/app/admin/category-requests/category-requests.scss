@@ -583,3 +583,12 @@ tbody tr:hover {
     max-width: none;
   }
 }
+
+
+tbody tr.focused {
+  background: #f4fbf3;
+}
+
+tbody tr.focused td:first-child {
+  box-shadow: inset 3px 0 0 #2ac40f;
+}

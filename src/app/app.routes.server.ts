@@ -18,6 +18,10 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client,
   },
   {
+    path: 'category-requests',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: 'recipe/**',
     renderMode: RenderMode.Client,
   },

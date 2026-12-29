@@ -46,7 +46,15 @@
             <h2>{{ notification.title }}</h2>
             <p class="message">{{ notification.message }}</p>
 
-            @if (notification.relatedEntityType) {
+            @if (relatedLink(notification); as link) {
+              <a
+                class="related related-link"
+                [routerLink]="link.path"
+                [queryParams]="link.queryParams ?? {}"
+              >
+                {{ relatedLinkLabel(notification) }}
+              </a>
+            } @else if (notification.relatedEntityType) {
               <p class="related">
                 Related to {{ notification.relatedEntityType }}
                 @if (notification.relatedEntityId !== null) {

@@ -153,7 +153,10 @@
           </p>
           <ul class="request-list">
             @for (request of mineRequests(); track request.id) {
-              <li class="request-item">
+              <li
+                class="request-item"
+                [class.focused]="request.id === focusRequestId()"
+              >
                 <div class="request-heading">
                   <strong>{{ request.name }}</strong>
                   <span

@@ -52,4 +52,29 @@
   @if (requestCategoryOpen) {
     <app-category-request-modal (closed)="closeCategoryRequest()" />
   }
+
+  <aside class="toast-stack" aria-live="polite" aria-label="New notifications">
+    @for (toast of toasts(); track toast.id) {
+      <section class="notification-toast" role="status">
+        <div class="toast-content">
+          <p class="toast-eyebrow">New notification</p>
+          <strong>{{ toast.title }}</strong>
+          <p class="toast-message">{{ toast.message }}</p>
+        </div>
+        <div class="toast-actions">
+          <button type="button" class="toast-view" (click)="openToast(toast)">
+            {{ toast.link ? 'View' : 'Inbox' }}
+          </button>
+          <button
+            type="button"
+            class="toast-dismiss"
+            (click)="dismissToast(toast.id)"
+            aria-label="Dismiss notification"
+          >
+            &times;
+          </button>
+        </div>
+      </section>
+    }
+  </aside>
 </main>
