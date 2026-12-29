@@ -14,7 +14,9 @@
             </div>
         </div>
         <div class="hero-actions-row">
-            @if (auth.isLoggedIn() && !isAuthor()) {
+            @if (auth.isLoggedIn()) {
+            <div class="recipe-engagement">
+            @if (!isAuthor()) {
             <div class="rating-control" role="group" aria-label="Rate this recipe">
                 @for (star of ratingStars; track star) {
                 <button
@@ -27,6 +29,17 @@
                     ★
                 </button>
                 }
+            </div>
+            }
+                <button
+                    type="button"
+                    class="favorite-button"
+                    [class.is-favorite]="isFavorite()"
+                    [attr.aria-label]="isFavorite() ? 'Remove recipe from favorites' : 'Add recipe to favorites'"
+                    [attr.aria-pressed]="isFavorite()"
+                    (click)="toggleFavorite()">
+                    <span aria-hidden="true">♥</span>
+                </button>
             </div>
             }
             <details class="recipe-actions">

@@ -38,6 +38,7 @@ interface RecipeDetailApiResponse {
   } | null;
   author: RecipeDetailData['author'];
   rating: number;
+  isFavorite?: boolean;
   dinerCount: number | null;
   creationDate: string;
   hasDerivations: boolean;
@@ -94,6 +95,7 @@ export class RecipeDetail {
   protected readonly loadError = signal(false);
   protected readonly ratingStars = [1, 2, 3, 4, 5];
   protected readonly selectedRating = signal(0);
+  protected readonly isFavorite = signal(false);
   protected readonly recipeTypeKinds: RecipeTypeKind[] = ['MEAL', 'DISH', 'DIET'];
 
   constructor() {
@@ -105,6 +107,7 @@ export class RecipeDetail {
         this.loading.set(true);
         this.loadError.set(false);
         this.recipe.set(null);
+        this.isFavorite.set(false);
       }),
       switchMap(id => this.http.get<RecipeDetailApiResponse>(`${API_URL}/recipes/${id}`).pipe(
         catchError(() => {
@@ -116,6 +119,7 @@ export class RecipeDetail {
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(response => {
       this.recipe.set(this.toRecipeDetailData(response));
+      this.isFavorite.set(response.isFavorite ?? false);
       this.loading.set(false);
     });
   }
@@ -155,6 +159,10 @@ export class RecipeDetail {
 
   protected setRating(rating: number): void {
     this.selectedRating.set(rating);
+  }
+
+  protected toggleFavorite(): void {
+    this.isFavorite.update(isFavorite => !isFavorite);
   }
 
   protected headerImageUrl(): string {
