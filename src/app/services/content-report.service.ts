@@ -4,14 +4,14 @@ import { Observable } from 'rxjs';
 import { API_URL } from './api';
 
 export interface ContentReportRequest {
-  targetType: 'PHOTO';
+  targetType: 'PHOTO' | 'RECIPE';
   targetId: number;
   reason: string;
 }
 
 export interface ContentReportResponse {
   id: number;
-  targetType: 'PHOTO';
+  targetType: 'PHOTO' | 'RECIPE';
   targetId: number;
   reason: string;
   status: 'NEW' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';

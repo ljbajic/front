@@ -27,6 +27,16 @@ export const routes: Routes = [
       import('./pages/recipe-editor/recipe-editor').then(module => module.RecipeEditor),
   },
   {
+    path: 'recipe/:id',
+    redirectTo: 'recipes/:id',
+    pathMatch: 'full',
+  },
+  {
+    path: 'recipes/:id',
+    loadComponent: () =>
+      import('./pages/recipe-detail/recipe-detail').then(module => module.RecipeDetail),
+  },
+  {
     path: 'recipes/:id/edit',
     loadComponent: () =>
       import('./pages/recipe-editor/recipe-editor').then(module => module.RecipeEditor),

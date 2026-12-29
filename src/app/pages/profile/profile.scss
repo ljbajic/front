@@ -151,39 +151,6 @@ h2 {
   font-size: 0.9rem;
 }
 
-.report-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgb(0 0 0 / 45%);
-}
-
-.report-dialog {
-  width: min(440px, 100%);
-  padding: 24px;
-  border-radius: 12px;
-  background: #fff;
-}
-
-.report-dialog form {
-  display: grid;
-  gap: 12px;
-}
-
-.report-dialog textarea {
-  width: 100%;
-  resize: vertical;
-}
-
-.report-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
 @media (max-width: 600px) {
   .home {
     padding-top: 20px;

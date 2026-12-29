@@ -1,0 +1,34 @@
+<div class="report-overlay" (click)="close()">
+  <section
+    class="report-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="content-report-title"
+    (click)="$event.stopPropagation()"
+  >
+    <h2 id="content-report-title">{{ title() }}</h2>
+
+    <form (ngSubmit)="submit()">
+      <label for="content-report-reason">Reason</label>
+      <textarea
+        id="content-report-reason"
+        name="reason"
+        rows="4"
+        maxlength="1000"
+        required
+        [(ngModel)]="reason"
+      ></textarea>
+
+      @if (errorMessage()) {
+        <p class="report-error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="report-actions">
+        <button type="button" (click)="close()" [disabled]="submitting()">Cancel</button>
+        <button type="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting...' : 'Submit report' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
