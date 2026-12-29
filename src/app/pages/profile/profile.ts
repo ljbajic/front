@@ -1,12 +1,11 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { RecipeCard, type Recipe } from '../../shared/recipe-card/recipe-card';
+import { ContentReportModal } from '../../shared/content-report-modal/content-report-modal';
 import { AuthService } from '../../services/authService';
 import { ProfileService } from '../../services/profileService';
-import { FormsModule } from '@angular/forms';
-import { ContentReportService } from '../../services/content-report.service';
 
 @Component({
-  imports: [FormsModule, RecipeCard],
+  imports: [ContentReportModal, RecipeCard],
   selector: 'app-profile',
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
@@ -14,7 +13,6 @@ import { ContentReportService } from '../../services/content-report.service';
 export class UserProfile {
   private readonly profileService : ProfileService = inject(ProfileService);
   private readonly auth = inject(AuthService);
-  private readonly contentReportService = inject(ContentReportService);
 
   protected readonly loggedInUsername = this.auth.username;
 
@@ -32,9 +30,6 @@ export class UserProfile {
 
   protected readonly profileId = signal<number | null>(null);
   protected readonly reportOpen = signal(false);
-  protected reportReason = '';
-  protected readonly reportSubmitting = signal(false);
-  protected readonly reportError = signal('');
   protected readonly reportSubmitted = signal(false);
 
   protected canReportProfilePhoto(): boolean {
@@ -48,47 +43,17 @@ export class UserProfile {
   }
 
   protected openPhotoReport(): void {
-    this.reportReason = ''
-    this.reportError.set('');
     this.reportSubmitted.set(false);
     this.reportOpen.set(true);
   }
 
   protected closePhotoReport(): void {
-    if (!this.reportSubmitting()) {
-      this.reportOpen.set(false);
-      this.reportError.set('');
-    }
+    this.reportOpen.set(false);
   }
 
-  protected submitPhotoReport(): void {
-    const targetId = this.profileId();
-    const reason = this.reportReason.trim();
-
-    if (targetId === null || !reason) {
-      this.reportError.set('Please enter a reason for the report.');
-      return;
-    }
-
-    this.reportSubmitting.set(true);
-    this.reportError.set('');
-
-    this.contentReportService.createReport({
-      targetType: 'PHOTO',
-      targetId,
-      reason,
-    }).subscribe({
-      next: () => {
-        this.reportSubmitting.set(false);
-        this.reportOpen.set(false);
-        this.reportSubmitted.set(true);
-        this.reportReason = ''
-      },
-      error: () => {
-        this.reportSubmitting.set(false);
-        this.reportError.set('Could not submit the report. Please try again.');
-      },
-    });
+  protected photoReportSubmitted(): void {
+    this.reportOpen.set(false);
+    this.reportSubmitted.set(true);
   }
 
   constructor() {
