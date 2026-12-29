@@ -133,6 +133,7 @@
 
             <section class="aside-section type-section">
                 <p class="section-kicker">Recipe types</p>
+                @if (recipe.types.length > 0) {
                 <dl class="detail-list type-list">
                     @for (kind of recipeTypeKinds; track kind) { @if (recipeTypesByKind()[kind].length > 0) {
                     <div>
@@ -141,6 +142,9 @@
                     </div>
                     } }
                 </dl>
+                } @else {
+                <p class="detail-empty-state">No recipe types specified.</p>
+                }
             </section>
 
             <section class="aside-section allergen-section" aria-labelledby="allergens-title">
@@ -152,7 +156,7 @@
                     }
                 </ul>
                 } @else {
-                <p class="no-allergens">No declared allergens</p>
+                <p class="detail-empty-state">No declared allergens</p>
                 }
             </section>
         </aside>
