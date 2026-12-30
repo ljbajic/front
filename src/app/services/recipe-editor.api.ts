@@ -51,33 +51,66 @@ export interface RecipeEditorIngredientValue {
 }
 
 export interface RecipeEditorStep {
+  id?: string;
   title: string;
   content: string;
-  image: string | null;
+  hasImage: boolean;
   duration: number | null;
   type: RecipeStepType;
+}
+
+export interface RecipeEditorLoadedIngredient {
+  ingredientId?: number;
+  id?: number;
+  name?: string;
+  amount: number | null;
+  unit: RecipeAmountUnit | string;
+}
+
+export interface RecipeEditorLoadedStep {
+  id: string;
+  title: string;
+  content: string;
+  hasImage: boolean;
+  duration?: number | null;
+  type: RecipeStepType;
+}
+
+export interface RecipeEditorLoadedType {
+  id?: number;
+  typeId?: number;
+  name?: string;
+  kind?: RecipeTypeKind;
 }
 
 export interface RecipeEditorData {
   id: number;
   title: string;
-  image: string | null;
+  hasImage: boolean;
+  author?: { username: string } | null;
   description?: string | null;
   dinerCount?: number | null;
   country?: string | null;
   region?: string | null;
   city?: string | null;
+  origin?: {
+    country?: string | null;
+    region?: string | null;
+    city?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+  } | null;
   latitude?: number | null;
   longitude?: number | null;
-  ingredients?: RecipeEditorIngredient[];
+  ingredients?: RecipeEditorLoadedIngredient[];
   ingredientIds?: number[];
-  types: number[];
-  steps: RecipeEditorStep[];
+  types: Array<number | RecipeEditorLoadedType>;
+  steps: RecipeEditorLoadedStep[];
 }
 
 export interface RecipeEditorPayload {
   title: string;
-  image: string | null;
+  hasImage: boolean;
   description: string | null;
   dinerCount: number | null;
   country: string | null;

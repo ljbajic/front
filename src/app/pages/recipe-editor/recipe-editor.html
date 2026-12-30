@@ -8,9 +8,6 @@
     <div>
       <h1>{{ isEditing() ? 'Edit recipe' : 'Create a recipe' }}</h1>
     </div>
-    @if (isEditing()) {
-      <span class="edit-indicator">Recipe {{ recipeId() }}</span>
-    }
   </header>
 
   <form class="recipe-form" [formGroup]="form" (ngSubmit)="submit()">
