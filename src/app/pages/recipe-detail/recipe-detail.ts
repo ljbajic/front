@@ -178,7 +178,36 @@ export class RecipeDetail {
     this.selectedRating.set(rating);
   }
 
+  protected makeFavorite(): void {
+    this.http.put<void>(`${API_URL}/recipes/${this.recipeId()}/favorite`, null)
+    .subscribe(
+      {
+        next: () => {},
+        error: () => { 
+          this.isFavorite.set(false);
+        }
+      }
+    )
+  }
+
+  protected removeFavorite(): void {
+    this.http.delete<void>(`${API_URL}/recipes/${this.recipeId()}/favorite`)
+    .subscribe(
+      {
+        next: () => {},
+        error: () => {
+          this.isFavorite.set(true);
+        }
+      }
+    )
+  }
+
   protected toggleFavorite(): void {
+    if (this.isFavorite()) {
+      this.removeFavorite()
+    } else {
+      this.makeFavorite()
+    }
     this.isFavorite.update(isFavorite => !isFavorite);
   }
 
