@@ -5,6 +5,7 @@ import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
 import { ChangePassword } from './pages/change-password/change-password';
 import { ForgotPassword } from './pages/forgot-password/forgot-password';
+import { ResetPassword } from './pages/reset-password/reset-password';
 import { adminGuard } from './admin/admin.guard';
 
 export const routes: Routes = [
@@ -12,6 +13,7 @@ export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'forgotPassword', component: ForgotPassword },
+  { path: 'resetPassword', component: ResetPassword },
   { path: 'change-password', component: ChangePassword },
   { path: 'profile/:username', component: UserProfile },
   {

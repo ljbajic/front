@@ -68,6 +68,13 @@ export class AuthService {
     return this.http.post<void>(`${this.apiUrl}/forgotPassword`, email);
   }
 
+  resetPassword(token: string, newPassword: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/resetPassword?token=${encodeURIComponent(token)}`,
+      newPassword,
+    );
+  }
+
   getToken(): string | null {
     return this.storage.token;
   }
