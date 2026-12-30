@@ -243,7 +243,10 @@ export class RecipeEditor implements OnInit {
           return;
         }
 
-        this.success.set('Recipe saved.');
+        const savedRecipeId = this.recipeId();
+        if (savedRecipeId !== null) {
+          void this.router.navigate(['/recipes', savedRecipeId], { replaceUrl: true });
+        }
       },
       error: () => {
         this.saving.set(false);
