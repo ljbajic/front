@@ -23,31 +23,16 @@ export interface RecipeIngredientOption {
   name: string;
 }
 
-export const RECIPE_AMOUNT_UNITS = [
-  { value: 'MG', label: 'mg' },
-  { value: 'G', label: 'g' },
-  { value: 'KG', label: 'kg' },
-  { value: 'ML', label: 'ml' },
-  { value: 'L', label: 'l' },
-  { value: 'TSP', label: 'tsp' },
-  { value: 'TBSP', label: 'tbsp' },
-  { value: 'CUP', label: 'cup' },
-  { value: 'PIECE', label: 'piece' },
-  { value: 'PINCH', label: 'pinch' },
-] as const;
-
-export type RecipeAmountUnit = (typeof RECIPE_AMOUNT_UNITS)[number]['value'];
-
 export interface RecipeEditorIngredient {
   ingredientId: number;
   amount: number;
-  unit: RecipeAmountUnit;
+  unit: string;
 }
 
 export interface RecipeEditorIngredientValue {
   ingredientId: number;
   amount: number | null;
-  unit: RecipeAmountUnit | '';
+  unit: string;
 }
 
 export interface RecipeEditorStep {
@@ -64,7 +49,7 @@ export interface RecipeEditorLoadedIngredient {
   id?: number;
   name?: string;
   amount: number | null;
-  unit: RecipeAmountUnit | string;
+  unit: string;
 }
 
 export interface RecipeEditorLoadedStep {

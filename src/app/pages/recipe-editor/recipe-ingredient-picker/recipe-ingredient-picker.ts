@@ -10,8 +10,6 @@ import {
 } from '@angular/forms';
 
 import {
-  RECIPE_AMOUNT_UNITS,
-  RecipeAmountUnit,
   RecipeEditorIngredientValue,
   RecipeIngredientOption,
 } from '../../../services/recipe-editor.api';
@@ -41,7 +39,6 @@ export class RecipeIngredientPicker implements ControlValueAccessor, Validator {
   private onValidatorChange: () => void = () => {};
 
   readonly ingredients = input.required<RecipeIngredientOption[]>();
-  protected readonly amountUnits = RECIPE_AMOUNT_UNITS;
   protected readonly ingredientQuery = signal('');
   protected readonly dropdownOpen = signal(false);
   protected readonly touched = signal(false);
@@ -119,7 +116,7 @@ export class RecipeIngredientPicker implements ControlValueAccessor, Validator {
   }
 
   protected updateUnit(ingredientId: number, event: Event): void {
-    const unit = (event.target as HTMLSelectElement).value as RecipeAmountUnit | '';
+    const unit = (event.target as HTMLInputElement).value;
     this.updateSelected(this.selected().map(item =>
       item.ingredientId === ingredientId ? { ...item, unit } : item,
     ));

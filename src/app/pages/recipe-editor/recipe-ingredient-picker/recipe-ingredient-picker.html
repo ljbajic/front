@@ -65,19 +65,16 @@
             </div>
             <div class="field unit-field">
               <label [for]="'ingredient-unit-' + item.ingredientId">Unit <span aria-hidden="true">*</span></label>
-              <select
+              <input
                 [id]="'ingredient-unit-' + item.ingredientId"
+                type="text"
                 [value]="item.unit"
                 [disabled]="disabled()"
                 [attr.aria-invalid]="unitInvalid(item)"
-                (change)="updateUnit(item.ingredientId, $event)"
+                (input)="updateUnit(item.ingredientId, $event)"
                 (blur)="markTouched()"
-              >
-                <option value="">Choose unit</option>
-                @for (unit of amountUnits; track unit.value) {
-                  <option [value]="unit.value">{{ unit.label }}</option>
-                }
-              </select>
+                placeholder="e.g. handful"
+              />
               @if (unitInvalid(item)) {
                 <span class="field-error">Choose a unit.</span>
               }

@@ -23,7 +23,6 @@ import {
   RecipeEditorIngredientValue,
   RecipeEditorLoadedIngredient,
   RecipeEditorPayload,
-  RecipeAmountUnit,
   RecipeStepType,
   RecipeIngredientOption,
   RecipeTypeOption,
@@ -210,7 +209,7 @@ export class RecipeEditor implements OnInit {
       ingredients: this.form.controls.ingredients.value.map(ingredient => ({
         ingredientId: ingredient.ingredientId,
         amount: ingredient.amount!,
-        unit: ingredient.unit as RecipeAmountUnit,
+        unit: ingredient.unit.trim(),
       })),
       steps: this.steps.controls.map(step => ({
         ...(step.controls.id.value !== null ? { id: step.controls.id.value } : {}),
@@ -329,7 +328,7 @@ export class RecipeEditor implements OnInit {
           return ingredientId === undefined ? [] : [{
             ingredientId,
             amount: ingredient.amount,
-            unit: ingredient.unit.toUpperCase() as RecipeAmountUnit,
+            unit: ingredient.unit,
           }];
         })
       : (recipe.ingredientIds ?? []).map(ingredientId => ({
