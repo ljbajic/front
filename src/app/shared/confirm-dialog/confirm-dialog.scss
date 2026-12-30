@@ -35,6 +35,11 @@
   font-weight: 800;
 }
 
+.success-icon {
+  color: #326440;
+  background: #e5f2e8;
+}
+
 h2 {
   margin: 0 0 10px;
   color: #26372d;
@@ -81,6 +86,15 @@ button:disabled {
   background: #b4483f;
 }
 
+.success-button {
+  color: #fff;
+  background: #427b52;
+}
+
 .danger-button:hover:not(:disabled) {
   background: #9d332c;
+}
+
+.success-button:hover:not(:disabled) {
+  background: #326440;
 }

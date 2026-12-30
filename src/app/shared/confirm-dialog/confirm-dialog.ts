@@ -9,6 +9,8 @@ export class ConfirmDialog {
   readonly title = input('Delete item?');
   readonly message = input.required<string>();
   readonly confirmLabel = input('Delete');
+  readonly cancelLabel = input('Cancel');
+  readonly mode = input<'confirm' | 'success'>('confirm');
   readonly busy = input(false);
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

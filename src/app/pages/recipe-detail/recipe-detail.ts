@@ -1,12 +1,13 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs';
 import { API_URL } from '../../services/api';
 import { AuthService } from '../../services/authService';
 import { RecipeStepType, RecipeTypeKind } from '../../services/recipe-editor.api';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { ContentReportModal } from '../../shared/content-report-modal/content-report-modal';
 
 interface RecipeDetailIngredient {
@@ -30,6 +31,14 @@ type RecipeDetailType = {
   kind: RecipeTypeKind;
 };
 
+interface RecipeOrigin {
+  country?: string | null;
+  city?: string | null;
+  region?: string | null;
+  longitude?: number | null;
+  latitude?: number | null;
+}
+
 interface RecipeDetailApiResponse {
   title: string;
   description?: string | null;
@@ -46,7 +55,7 @@ interface RecipeDetailApiResponse {
   hasDerivations: boolean;
   types: RecipeDetailType[];
   totalDuration: number;
-  origin: RecipeDetailData['origin'];
+  origin?: RecipeOrigin | null;
   ingredients: RecipeDetailIngredient[];
   steps: Array<Omit<RecipeDetailStep, 'has_image'> & { hasImage: boolean }>;
 }
@@ -70,25 +79,20 @@ interface RecipeDetailData {
   has_derivations: boolean;
   types: RecipeDetailType[];
   total_duration: number;
-  origin: {
-    country: string;
-    city: string;
-    region: string;
-    longitude: number | null;
-    latitude: number | null;
-  };
+  origin: RecipeOrigin;
   ingredients: RecipeDetailIngredient[];
   steps: RecipeDetailStep[];
 }
 
 @Component({
-  imports: [ContentReportModal, DatePipe, RouterLink, TitleCasePipe],
+  imports: [ConfirmDialog, ContentReportModal, DatePipe, RouterLink, TitleCasePipe],
   selector: 'app-recipe-detail',
   templateUrl: './recipe-detail.html',
   styleUrl: './recipe-detail.scss',
 })
 export class RecipeDetail {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly recipeId = signal('1');
@@ -101,6 +105,10 @@ export class RecipeDetail {
   protected readonly isFavorite = signal(false);
   protected readonly reportOpen = signal(false);
   protected readonly reportSubmitted = signal(false);
+  protected readonly deleteDialogOpen = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal(false);
+  protected readonly deleteSucceeded = signal(false);
   protected readonly reportTargetId = computed(() => Number(this.recipeId()));
   protected readonly recipeTypeKinds: RecipeTypeKind[] = ['MEAL', 'DISH', 'DIET'];
 
@@ -144,7 +152,7 @@ export class RecipeDetail {
       has_derivations: response.hasDerivations,
       types: response.types,
       total_duration: response.totalDuration,
-      origin: response.origin,
+      origin: response.origin ?? {},
       ingredients: response.ingredients,
       steps: response.steps.map(({ hasImage, ...step }) => ({
         ...step,
@@ -188,6 +196,48 @@ export class RecipeDetail {
     this.reportSubmitted.set(true);
   }
 
+  protected openDeleteDialog(): void {
+    this.deleteError.set(false);
+    this.deleteSucceeded.set(false);
+    this.deleteDialogOpen.set(true);
+  }
+
+  protected closeDeleteDialog(): void {
+    if (!this.deleting()) {
+      this.deleteDialogOpen.set(false);
+    }
+  }
+
+  protected deleteRecipe(): void {
+    if (this.deleting()) {
+      return;
+    }
+
+    this.deleting.set(true);
+    this.deleteError.set(false);
+    this.http.delete<void>(`${API_URL}/recipes/${this.recipeId()}`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.deleteSucceeded.set(true);
+      },
+      error: () => {
+        this.deleting.set(false);
+        this.deleteError.set(true);
+      },
+      });
+  }
+
+  protected goHome(): void {
+    this.deleteDialogOpen.set(false);
+    void this.router.navigate(['/']);
+  }
+
+  protected goEdit(): void {
+    void this.router.navigate(['/recipes', this.recipeId(), 'edit']);
+  }
+
   protected headerImageUrl(): string {
     return `${API_URL}/recipes/${this.recipeId()}/headerImage`;
   }
@@ -205,6 +255,14 @@ export class RecipeDetail {
   protected readonly uniqueIngredientCount = computed(() =>
     new Set((this.recipe()?.ingredients ?? []).map(ingredient => ingredient.name)).size,
   );
+  protected readonly originLocation = computed(() => {
+    const origin = this.recipe()?.origin;
+    const parts = [origin?.city, origin?.region, origin?.country]
+      .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+      .map(part => part.trim());
+
+    return parts.length > 0 ? parts.join(', ') : null;
+  });
   protected readonly recipeTypesByKind = computed<Record<RecipeTypeKind, RecipeDetailType[]>>(() => {
     const types = this.recipe()?.types ?? [];
     return {

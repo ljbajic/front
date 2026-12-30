@@ -20,10 +20,9 @@ import {
   RECIPE_STEP_TYPES,
   RecipeEditorApi,
   RecipeEditorData,
-  RecipeEditorIngredient,
   RecipeEditorIngredientValue,
+  RecipeEditorLoadedIngredient,
   RecipeEditorPayload,
-  RecipeAmountUnit,
   RecipeStepType,
   RecipeIngredientOption,
   RecipeTypeOption,
@@ -32,8 +31,11 @@ import { RecipeIngredientPicker } from './recipe-ingredient-picker/recipe-ingred
 import { ImagePicker, ImagePickerValue } from '../../shared/image-picker/image-picker';
 import { forkJoin } from 'rxjs';
 import { RecipeTypePicker } from './recipe-type-picker/recipe-type-picker';
+import { AuthService } from '../../services/authService';
+import { API_URL } from '../../services/api';
 
 interface RecipeStepControls {
+  id: FormControl<string | null>;
   title: FormControl<string>;
   content: FormControl<string>;
   durationMinutes: FormControl<number | null>;
@@ -43,6 +45,7 @@ interface RecipeStepControls {
 
 function createStep(): FormGroup<RecipeStepControls> {
   const step = new FormGroup<RecipeStepControls>({
+    id: new FormControl<string | null>(null),
     title: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     content: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     durationMinutes: new FormControl<number | null>(null),
@@ -85,6 +88,7 @@ export class RecipeEditor implements OnInit {
   private readonly api = inject(RecipeEditorApi);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   protected readonly stepTypes = RECIPE_STEP_TYPES;
   protected readonly ingredients = signal<RecipeIngredientOption[]>([]);
@@ -95,6 +99,7 @@ export class RecipeEditor implements OnInit {
   protected readonly error = signal('');
   protected readonly success = signal('');
   protected readonly recipeId = signal<number | null>(null);
+  protected readonly editorReady = signal(true);
   protected readonly isEditing = computed(() => this.recipeId() !== null);
 
   protected readonly steps = new FormArray<FormGroup<RecipeStepControls>>([], {
@@ -106,6 +111,10 @@ export class RecipeEditor implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(120)],
     }),
+    dinerCount: new FormControl<number | null>(null, {
+      validators: [Validators.required, Validators.min(1)],
+    }),
+    description: new FormControl('', { nonNullable: true }),
     coverImage: new FormControl<ImagePickerValue>({ file: null, url: null }, { nonNullable: true }),
     country: new FormControl('', { nonNullable: true }),
     region: new FormControl('', { nonNullable: true }),
@@ -134,6 +143,7 @@ export class RecipeEditor implements OnInit {
   protected readonly recipeTypeError = signal('');
 
   private pendingTypes: number[] | null = null;
+  private recipeTypesLoaded = false;
 
   ngOnInit(): void {
     const routeId = this.route.snapshot.paramMap.get('id');
@@ -147,11 +157,17 @@ export class RecipeEditor implements OnInit {
     }
 
     this.recipeId.set(id);
-    this.addStep();
+    this.editorReady.set(id === null);
+    if (id === null) {
+      this.addStep();
+    }
     this.loadEditor(id);
   }
 
   protected addStep(): void {
+    if (!this.editorReady() && this.recipeId() !== null) {
+      return;
+    }
     this.steps.push(createStep());
   }
 
@@ -173,14 +189,18 @@ export class RecipeEditor implements OnInit {
     this.error.set('');
     this.success.set('');
 
-    if (this.form.invalid) {
+    if (!this.editorReady() || this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
     const payload: RecipeEditorPayload = {
       title: this.form.controls.name.value.trim(),
-      image: this.form.controls.coverImage.value.url,
+      hasImage: Boolean(
+        this.form.controls.coverImage.value.file || this.form.controls.coverImage.value.url,
+      ),
+      description: this.form.controls.description.value.trim() || null,
+      dinerCount: this.form.controls.dinerCount.value,
       country: this.form.controls.country.value.trim() || null,
       region: this.form.controls.region.value.trim() || null,
       city: this.form.controls.city.value.trim() || null,
@@ -189,12 +209,13 @@ export class RecipeEditor implements OnInit {
       ingredients: this.form.controls.ingredients.value.map(ingredient => ({
         ingredientId: ingredient.ingredientId,
         amount: ingredient.amount!,
-        unit: ingredient.unit as RecipeAmountUnit,
+        unit: ingredient.unit.trim(),
       })),
       steps: this.steps.controls.map(step => ({
+        ...(step.controls.id.value !== null ? { id: step.controls.id.value } : {}),
         title: step.controls.title.value.trim(),
         content: step.controls.content.value.trim(),
-        image: step.controls.image.value.url,
+        hasImage: Boolean(step.controls.image.value.file || step.controls.image.value.url),
         duration: step.controls.durationMinutes.value,
         type: step.controls.type.value,
       })),
@@ -232,14 +253,42 @@ export class RecipeEditor implements OnInit {
   }
 
   private loadEditor(id: number | null): void {
+    if (id === null) {
+      this.loadEditorOptions();
+      return;
+    }
+
+    this.api.getRecipe(id).subscribe({
+      next: recipe => {
+        if (recipe.author?.username !== this.auth.username()) {
+          void this.router.navigate(['/recipes', id], { replaceUrl: true });
+          return;
+        }
+
+        this.steps.clear();
+        this.loadEditorOptions(recipe);
+      },
+      error: () => {
+        void this.router.navigate(['/recipes', id], { replaceUrl: true });
+      },
+    });
+  }
+
+  private loadEditorOptions(recipe?: RecipeEditorData): void {
     this.api.getAllIngredients().subscribe({
       next: ingredients => {
         this.ingredients.set(ingredients);
         this.loading.set(false);
+        if (recipe) {
+          this.populateForm(recipe);
+        }
       },
       error: () => {
         this.ingredientError.set('Ingredients are unavailable right now. You can still fill in the rest of the recipe.');
         this.loading.set(false);
+        if (recipe) {
+          this.populateForm(recipe);
+        }
       },
     });
 
@@ -252,6 +301,7 @@ export class RecipeEditor implements OnInit {
         this.dishTypes.set(dishes);
         this.dietTypes.set(diets);
         this.mealTypes.set(meals);
+        this.recipeTypesLoaded = true;
         this.applyPendingRecipeTypes(dishes, diets, meals);
       },
       error: () => {
@@ -259,56 +309,80 @@ export class RecipeEditor implements OnInit {
       },
     });
 
-    if (id === null) {
-      return;
-    }
-
-    this.api.getRecipe(id).subscribe({
-      next: recipe => {
-        this.steps.clear();
-        this.populateForm(recipe);
-      },
-      error: () => {
-        this.recipeLoadError.set('Recipe details could not be loaded. You can still use the form as a draft.');
-      },
-    });
   }
 
   private populateForm(recipe: RecipeEditorData): void {
     this.form.controls.name.setValue(recipe.title);
     this.form.patchValue({
-      country: recipe.country ?? '',
-      region: recipe.region ?? '',
-      city: recipe.city ?? '',
-      latitude: recipe.latitude?.toString() ?? '',
-      longitude: recipe.longitude?.toString() ?? '',
+      dinerCount: recipe.dinerCount ?? null,
+      description: recipe.description ?? '',
+      country: recipe.country ?? recipe.origin?.country ?? '',
+      region: recipe.region ?? recipe.origin?.region ?? '',
+      city: recipe.city ?? recipe.origin?.city ?? '',
+      latitude: (recipe.latitude ?? recipe.origin?.latitude)?.toString() ?? '',
+      longitude: (recipe.longitude ?? recipe.origin?.longitude)?.toString() ?? '',
     });
-    const recipeIngredients: RecipeEditorIngredientValue[] = recipe.ingredients ??
-      (recipe.ingredientIds ?? []).map(ingredientId => ({
-        ingredientId,
-        amount: null,
-        unit: '',
-      }));
+    const recipeIngredients: RecipeEditorIngredientValue[] = recipe.ingredients
+      ? recipe.ingredients.flatMap(ingredient => {
+          const ingredientId = this.findIngredientId(ingredient);
+          return ingredientId === undefined ? [] : [{
+            ingredientId,
+            amount: ingredient.amount,
+            unit: ingredient.unit,
+          }];
+        })
+      : (recipe.ingredientIds ?? []).map(ingredientId => ({
+          ingredientId,
+          amount: null,
+          unit: '',
+        }));
     this.form.controls.ingredients.setValue(recipeIngredients);
-    this.form.controls.coverImage.setValue({ file: null, url: recipe.image });
-    this.pendingTypes = recipe.types ?? [];
+    this.form.controls.coverImage.setValue({
+      file: null,
+      url: recipe.hasImage ? `${API_URL}/recipes/${this.recipeId()}/headerImage` : null,
+    });
+    this.pendingTypes = (recipe.types ?? []).flatMap(type => {
+      if (typeof type === 'number') {
+        return [type];
+      }
+      const typeId = type.id ?? type.typeId;
+      return typeId === undefined ? [] : [typeId];
+    });
 
-    for (const step of recipe.steps ?? []) {
+    for (const [index, step] of (recipe.steps ?? []).entries()) {
       const stepForm = createStep();
       stepForm.patchValue({
+        id: step.id,
         title: step.title,
         content: step.content,
-        durationMinutes: step.duration,
+        durationMinutes: step.duration ?? null,
         type: step.type,
-        image: { file: null, url: step.image },
+        image: {
+          file: null,
+          url: step.hasImage ? `${API_URL}/recipes/${this.recipeId()}/stepImages/${index}` : null,
+        },
       });
       this.updateDurationValidators(stepForm);
       this.steps.push(stepForm);
     }
 
     if (this.steps.length === 0) {
-      this.addStep();
+      this.steps.push(createStep());
     }
+    this.applyPendingRecipeTypes(this.dishTypes(), this.dietTypes(), this.mealTypes());
+    this.editorReady.set(true);
+  }
+
+  private findIngredientId(ingredient: RecipeEditorLoadedIngredient): number | undefined {
+    const id = ingredient.ingredientId ?? ingredient.id;
+    if (id !== undefined) {
+      return id;
+    }
+
+    const name = ingredient.name?.trim().toLocaleLowerCase();
+    return name
+      ? this.ingredients().find(option => option.name.trim().toLocaleLowerCase() === name)?.id
+      : undefined;
   }
 
   private updateDurationValidators(step: FormGroup<RecipeStepControls>): void {
@@ -321,7 +395,7 @@ export class RecipeEditor implements OnInit {
     diets: RecipeTypeOption[],
     meals: RecipeTypeOption[],
   ): void {
-    if (!this.pendingTypes) {
+    if (!this.recipeTypesLoaded || !this.pendingTypes) {
       return;
     }
 
