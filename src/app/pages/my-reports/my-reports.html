@@ -1,0 +1,122 @@
+<main class="my-reports">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Your account</p>
+      <h1>My reports</h1>
+      <p class="lede">Check the status of reports you have submitted.</p>
+    </div>
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="loading()"
+      (click)="loadPage(page())"
+    >
+      Refresh
+    </button>
+  </header>
+
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+
+  @if (actionError()) {
+    <p class="notice notice-error" role="alert">{{ actionError() }}</p>
+  }
+
+  <section class="report-list" aria-label="Your content reports">
+    @if (loading()) {
+      <p class="empty-state" role="status">Loading your reports…</p>
+    } @else if (loadError()) {
+      <div class="empty-state error-state" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary-button" (click)="loadPage(page())">
+          Try again
+        </button>
+      </div>
+    } @else if (reports().length === 0) {
+      <p class="empty-state">You have not submitted any reports.</p>
+    } @else {
+      @for (report of reports(); track report.id) {
+        <article class="report-card">
+          <div class="report-card-heading">
+            <div>
+              <p class="report-type">{{ report.targetType }} report</p>
+              <h2>Report #{{ report.id }}</h2>
+            </div>
+
+            <span
+              class="status-badge"
+              [class.status-new]="report.status === 'NEW'"
+              [class.status-accepted]="report.status === 'ACCEPTED'"
+              [class.status-rejected]="report.status === 'REJECTED'"
+              [class.status-withdrawn]="report.status === 'WITHDRAWN'"
+            >
+              {{ statusLabel(report.status) }}
+            </span>
+          </div>
+
+          <p class="report-reason">{{ report.reason }}</p>
+
+          <dl class="report-meta">
+            <div>
+              <dt>Submitted</dt>
+              <dd>{{ report.createdAt | date: 'medium' }}</dd>
+            </div>
+            <div>
+              <dt>Reported item</dt>
+              <dd>{{ report.targetType }} #{{ report.targetId }}</dd>
+            </div>
+          </dl>
+
+          @if (report.status === 'REJECTED' && report.decisionReason) {
+            <p class="decision-reason">
+              <strong>Administrator’s reason:</strong> {{ report.decisionReason }}
+            </p>
+          }
+
+          @if (canWithdraw(report.status)) {
+            <div class="card-actions">
+              <button
+                type="button"
+                class="danger-button"
+                [disabled]="isBusy(report.id)"
+                (click)="withdraw(report)"
+              >
+                {{ isBusy(report.id) ? 'Withdrawing…' : 'Withdraw report' }}
+              </button>
+            </div>
+          }
+
+          @if (report.status === 'ACCEPTED') {
+            <p class="outcome-note">The report was accepted and the content was removed.</p>
+          }
+        </article>
+      }
+
+      <footer class="pagination">
+        <span>
+          {{ rangeStart() }}–{{ rangeEnd() }} of {{ totalElements() }} reports
+        </span>
+        <div>
+          <button
+            type="button"
+            class="page-button"
+            [disabled]="page() === 0 || loading()"
+            (click)="previousPage()"
+          >
+            Previous
+          </button>
+          <span>Page {{ page() + 1 }} of {{ totalPages() }}</span>
+          <button
+            type="button"
+            class="page-button"
+            [disabled]="page() + 1 >= totalPages() || loading()"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>

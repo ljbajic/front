@@ -27,6 +27,14 @@ export function notificationLink(
         queryParams:
           relatedId !== null ? { requestId: String(relatedId) } : undefined,
       };
+    case 'CONTENT_REPORT_CREATED':
+      if (notification.relatedEntityType === 'CONTENT_REPORT' && relatedId !== null) {
+        return {
+          path: '/admin/content-reports',
+          queryParams: { reportId: String(relatedId) },
+        };
+      }
+      return null;
     default:
       if (notification.relatedEntityType === 'RECIPE' && relatedId !== null) {
         return { path: `/recipes/${relatedId}` };

@@ -53,5 +53,10 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     loadChildren: () => import('./admin/admin.routes').then(module => module.adminRoutes),
   },
+  {
+  path: 'my-reports',
+  loadComponent: () =>
+      import('./pages/my-reports/my-reports').then(module => module.MyReports),
+  },
   { path: '**', redirectTo: '' },
 ];
