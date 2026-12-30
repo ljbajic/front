@@ -234,6 +234,10 @@ export class RecipeDetail {
     void this.router.navigate(['/']);
   }
 
+  protected goEdit(): void {
+    void this.router.navigate(['/recipes', this.recipeId(), 'edit']);
+  }
+
   protected headerImageUrl(): string {
     return `${API_URL}/recipes/${this.recipeId()}/headerImage`;
   }

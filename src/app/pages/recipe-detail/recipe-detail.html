@@ -51,7 +51,7 @@
                 </summary>
                 <div class="actions-menu">
                     @if (isAuthor()) {
-                    <button type="button" class="action-button">Edit recipe</button>
+                    <button type="button" class="action-button" (click)="goEdit()">Edit recipe</button>
                     <button type="button" class="action-button danger-action" (click)="openDeleteDialog()">Delete recipe</button>
                     } @if (auth.isLoggedIn()) {
                     <button type="button" class="action-button">Clone recipe</button>
