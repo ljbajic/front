@@ -1,0 +1,273 @@
+<section class="reports">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Moderation</p>
+      <h1>Content reports</h1>
+      <p class="lede">
+        Review reported recipes and profile photos. Accepted reports remove the reported content.
+      </p>
+    </div>
+    <button type="button" class="secondary-button" [disabled]="loading()" (click)="load()">
+      Refresh
+    </button>
+  </header>
+
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+
+  <div class="status-tabs" role="tablist" aria-label="Filter reports by status">
+    @for (tab of tabs; track tab.label) {
+      <button
+        type="button"
+        role="tab"
+        [class.active]="filter() === tab.value"
+        [attr.aria-selected]="filter() === tab.value"
+        (click)="setFilter(tab.value)"
+      >
+        {{ tab.label }}
+      </button>
+    }
+  </div>
+
+  <section class="table-card" aria-label="Content reports">
+    @if (loadError()) {
+      <div class="state-cell error-state" role="alert">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary-button" (click)="load()">Try again</button>
+      </div>
+    } @else {
+      <div class="table-toolbar">
+        <span>{{ totalElements() }} {{ totalElements() === 1 ? 'report' : 'reports' }}</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <caption class="visually-hidden">Content reports submitted by users</caption>
+          <thead>
+            <tr>
+              <th scope="col">Reported content</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Submitted by</th>
+              <th scope="col">Submitted</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (loading()) {
+              <tr><td colspan="6" class="state-cell">Loading reports…</td></tr>
+            } @else {
+              @for (report of reports(); track report.id) {
+                <tr>
+                  <td class="content-cell">
+                    <span class="type-label">{{ report.targetType }}</span>
+                    <span>#{{ report.targetId }}</span>
+                  </td>
+                  <td class="reason-cell">{{ report.reason }}</td>
+                  <td>{{ report.reporterUsername }}</td>
+                  <td class="date-cell">{{ report.createdAt | date: 'medium' }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-new]="report.status === 'NEW'"
+                      [class.status-accepted]="report.status === 'ACCEPTED'"
+                      [class.status-rejected]="report.status === 'REJECTED'"
+                      [class.status-withdrawn]="report.status === 'WITHDRAWN'"
+                    >
+                      {{ statusLabel(report.status) }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <button type="button" class="link-button" (click)="openReport(report)">
+                      Review
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="state-cell">No reports in this view.</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <span>
+          {{ totalElements() === 0 ? 0 : page() * pageSize() + 1 }}–{{
+            min((page() + 1) * pageSize(), totalElements())
+          }} of {{ totalElements() }}
+        </span>
+        <div class="page-controls">
+          <button
+            type="button"
+            class="page-button"
+            [disabled]="page() === 0 || loading()"
+            (click)="previousPage()"
+          >
+            Previous
+          </button>
+          <span>Page {{ page() + 1 }} of {{ totalPageCount() }}</span>
+          <button
+            type="button"
+            class="page-button"
+            [disabled]="page() + 1 >= totalPages() || loading()"
+            (click)="nextPage()"
+          >
+            Next
+          </button>
+        </div>
+      </footer>
+    }
+  </section>
+</section>
+
+@if (detailLoading()) {
+  <div class="modal-overlay">
+    <section class="modal-dialog" role="status">Loading report details…</section>
+  </div>
+}
+
+@if (selectedReport(); as report) {
+  <div class="modal-overlay" (click)="closeReport()">
+    <section
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="modal-heading">
+        <div>
+          <p class="eyebrow">Report #{{ report.id }} · {{ report.targetType }}</p>
+          <h2 id="report-dialog-title">Review report</h2>
+        </div>
+        <button
+          type="button"
+          class="close-button"
+          aria-label="Close report"
+          [disabled]="saving()"
+          (click)="closeReport()"
+        >
+          ×
+        </button>
+      </header>
+
+      <dl class="detail-grid">
+        <div>
+          <dt>Submitted by</dt>
+          <dd>{{ report.reporterUsername }}</dd>
+        </div>
+        <div>
+          <dt>Submitted</dt>
+          <dd>{{ report.createdAt | date: 'medium' }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>{{ statusLabel(report.status) }}</dd>
+        </div>
+        <div>
+          <dt>Target ID</dt>
+          <dd>{{ report.targetId }}</dd>
+        </div>
+      </dl>
+
+      <section class="reported-content">
+        <h3>Reported content</h3>
+
+        @if (report.targetType === 'PHOTO' && report.targetUsername) {
+          <p class="target-caption">Profile photo of {{ report.targetUsername }}</p>
+          <img
+            class="reported-photo"
+            [src]="photoUrl(report.targetUsername)"
+            [alt]="report.targetUsername + ' profile photo'"
+          />
+          <a class="content-link" [routerLink]="['/profile', report.targetUsername]" target="_blank">
+            Open profile
+          </a>
+        } @else if (report.targetType === 'RECIPE') {
+          @if (report.targetTitle) {
+            <p class="target-caption">{{ report.targetTitle }}</p>
+          }
+          <a
+            class="content-link"
+            [routerLink]="['/recipes', report.targetId]"
+            target="_blank"
+          >
+            Open recipe
+          </a>
+        } @else {
+          <p class="muted">
+            The reported item is no longer available or this target type is not supported yet.
+          </p>
+        }
+      </section>
+
+      <section class="report-reason">
+        <h3>Reporter’s reason</h3>
+        <p>{{ report.reason }}</p>
+      </section>
+
+      @if (report.status === 'REJECTED' && report.decisionReason) {
+        <section class="decision-note">
+          <h3>Rejection reason</h3>
+          <p>{{ report.decisionReason }}</p>
+        </section>
+      }
+
+      @if (report.status === 'NEW') {
+        <label class="reason-field">
+          <span>Rejection reason <span class="required-label">(required to reject)</span></span>
+          <textarea
+            rows="3"
+            maxlength="500"
+            [value]="decisionReason()"
+            [disabled]="saving()"
+            (input)="onReasonInput($event)"
+            placeholder="Explain why this report is being rejected."
+          ></textarea>
+        </label>
+
+        @if (actionError()) {
+          <p class="field-error" role="alert">{{ actionError() }}</p>
+        }
+
+        <footer class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="saving()"
+            (click)="closeReport()"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="reject-button"
+            [disabled]="saving()"
+            (click)="decide('REJECTED')"
+          >
+            Reject report
+          </button>
+          <button
+            type="button"
+            class="accept-button"
+            [disabled]="saving()"
+            (click)="decide('ACCEPTED')"
+          >
+            {{ saving() ? 'Saving…' : 'Accept and remove content' }}
+          </button>
+        </footer>
+      } @else {
+        @if (actionError()) {
+          <p class="field-error" role="alert">{{ actionError() }}</p>
+        }
+        <footer class="modal-actions">
+          <button type="button" class="secondary-button" (click)="closeReport()">Close</button>
+        </footer>
+      }
+    </section>
+  </div>
+}

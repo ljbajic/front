@@ -28,6 +28,11 @@ export const adminRoutes: Routes = [
             module => module.CategoryRequests,
           ),
       },
+      {
+        path: 'content-reports',
+        loadComponent: () =>
+          import('./content-reports/content-reports').then(module => module.ContentReports),
+      },
       { path: '**', redirectTo: 'recipe-types' },
     ],
   },
